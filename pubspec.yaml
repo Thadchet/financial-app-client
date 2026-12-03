@@ -37,6 +37,7 @@ dev_dependencies:
   freezed: ^4.0.3
   json_serializable: ^6.15.2
   google_sign_in_platform_interface: ^3.1.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -50,3 +51,15 @@ flutter:
           weight: 500
         - asset: assets/fonts/IBMPlexSansThai-SemiBold.ttf
           weight: 600
+
+# App icon: option C (rising bars + coin). Source art is drawn by
+# tool/make_icon.swift; regenerate with
+#   swift tool/make_icon.swift && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  ios: true
+  remove_alpha_ios: true
+  android: true
+  adaptive_icon_background: "#16725E"
+  adaptive_icon_foreground: assets/icon/foreground.png
+  min_sdk_android: 21

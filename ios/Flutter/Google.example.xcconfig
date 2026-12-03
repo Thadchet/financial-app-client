@@ -1,0 +1,2 @@
+// Copy to Google.xcconfig. The iOS client ID reversed (REVERSED_CLIENT_ID).
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.1234567890-abc

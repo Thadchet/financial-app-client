@@ -79,7 +79,7 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 greeting,
-                style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                style: const TextStyle(fontSize: 15, color: AppColors.muted),
               ),
               const SizedBox(height: 2),
               Text(
@@ -128,7 +128,7 @@ class _BalanceCard extends StatelessWidget {
         children: [
           const Text(
             'คงเหลือเดือนนี้',
-            style: TextStyle(fontSize: 13, color: _dim),
+            style: TextStyle(fontSize: 14, color: _dim),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -207,7 +207,7 @@ class _InOut extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: _BalanceCard._dim,
                   ),
                 ),
@@ -258,7 +258,7 @@ class _SpendingHint extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: over ? AppColors.expense : AppColors.muted,
                 ),
               ),
@@ -266,7 +266,7 @@ class _SpendingHint extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'เหลือ $daysLeft วัน',
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+              style: const TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ],
         ),
@@ -310,7 +310,7 @@ class _Modules extends StatelessWidget {
             SizedBox(width: 8),
             Text(
               'เร็วๆ นี้',
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ],
         ),
@@ -383,7 +383,7 @@ class _Module extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: enabled ? AppColors.ink : AppColors.muted,
                   ),
                 ),
@@ -426,7 +426,7 @@ class _Recent extends ConsumerWidget {
                   child: const Text(
                     'ดูทั้งหมด',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: AppColors.accent,
                     ),
@@ -448,7 +448,7 @@ class _Recent extends ConsumerWidget {
                     'ยังไม่มีรายการ\nกด + เพื่อจดรายการแรก',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 15,
                       color: AppColors.muted,
                       height: 1.5,
                     ),

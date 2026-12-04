@@ -68,7 +68,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.accent,
                         textStyle: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -81,7 +81,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       'การเข้าสู่ระบบถือว่ายอมรับข้อกำหนดการใช้งาน\nและนโยบายความเป็นส่วนตัว',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: AppColors.muted,
                         height: 1.5,
                       ),
@@ -159,7 +159,7 @@ class _Hero extends StatelessWidget {
                     child: Text(
                       text,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         color: AppColors.ink,
                       ),
                     ),

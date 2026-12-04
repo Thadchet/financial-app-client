@@ -43,7 +43,7 @@ class AddTransactionScreen extends ConsumerWidget {
                 child: Center(
                   child: Text(
                     'ไม่พบรายการนี้',
-                    style: TextStyle(fontSize: 14, color: AppColors.muted),
+                    style: TextStyle(fontSize: 15, color: AppColors.muted),
                   ),
                 ),
               ),
@@ -310,7 +310,7 @@ class _KindToggle extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? _Tone.of(k).fg : AppColors.muted,
                 ),
@@ -354,7 +354,7 @@ class _AmountInput extends StatelessWidget {
       children: [
         const Text(
           'จำนวนเงิน',
-          style: TextStyle(fontSize: 13, color: AppColors.muted),
+          style: TextStyle(fontSize: 14, color: AppColors.muted),
         ),
         const SizedBox(height: 4),
         Row(
@@ -444,7 +444,7 @@ class _CategorySection extends ConsumerWidget {
               child: const Text(
                 'จัดการ',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: AppColors.accent,
                 ),
@@ -530,7 +530,7 @@ class _CategoryTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? tone.fg : AppColors.muted,
                 ),
@@ -565,7 +565,7 @@ class _NewCategoryTile extends StatelessWidget {
               SizedBox(height: 6),
               Text(
                 'เพิ่มหมวด',
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
           ),
@@ -593,7 +593,7 @@ class _Fields extends StatelessWidget {
   final ValueChanged<String> onNoteChanged;
 
   static const _valueStyle = TextStyle(
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: FontWeight.w500,
     color: AppColors.ink,
   );
@@ -637,7 +637,7 @@ class _Fields extends StatelessWidget {
               style: _valueStyle,
               decoration: const InputDecoration.collapsed(
                 hintText: 'เพิ่มโน้ต (ไม่บังคับ)',
-                hintStyle: TextStyle(fontSize: 14, color: AppColors.muted),
+                hintStyle: TextStyle(fontSize: 15, color: AppColors.muted),
               ).copyWith(counterText: ''),
             ),
           ),
@@ -672,7 +672,7 @@ class _FieldRow extends StatelessWidget {
             const SizedBox(width: 12),
             Text(
               label,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: const TextStyle(fontSize: 15, color: AppColors.muted),
             ),
             const SizedBox(width: 12),
             Expanded(

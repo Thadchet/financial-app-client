@@ -2,10 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/period.dart';
 import '../../db/database.dart';
 import '../../db/providers.dart';
-import '../settings/settings_providers.dart';
 
 const maxCategoryName = 30;
 
@@ -60,23 +58,6 @@ class CategoryRepository {
         for (final r in rows)
           c.kind.converter.fromSql(r.read(c.kind)!): r.read(n)!,
       },
-    );
-  }
-
-  /// Transactions per category id inside [range].
-  Stream<Map<String, int>> watchUsage(Cycle range) {
-    final t = _db.transactions;
-    final n = t.id.count();
-    final q = _db.selectOnly(t)
-      ..addColumns([t.categoryId, n])
-      ..where(
-        t.deletedAt.isNull() &
-            t.occurredOn.isBiggerOrEqualValue(range.start) &
-            t.occurredOn.isSmallerThanValue(range.endExclusive),
-      )
-      ..groupBy([t.categoryId]);
-    return q.watch().map(
-      (rows) => {for (final r in rows) r.read(t.categoryId)!: r.read(n)!},
     );
   }
 
@@ -187,12 +168,3 @@ final categoryCountsByKindProvider =
     StreamProvider.autoDispose<Map<EntryKind, int>>(
       (ref) => ref.watch(categoryRepositoryProvider).watchCountsByKind(),
     );
-
-/// Transactions per category in the current budget month.
-final categoryUsageProvider = StreamProvider.autoDispose<Map<String, int>>((
-  ref,
-) {
-  final cycle = ref.watch(currentCycleProvider);
-  if (cycle == null) return const Stream.empty();
-  return ref.watch(categoryRepositoryProvider).watchUsage(cycle);
-});

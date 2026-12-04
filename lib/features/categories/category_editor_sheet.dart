@@ -164,7 +164,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                 ),
                 Text(
                   widget.kind == EntryKind.expense ? 'รายจ่าย' : 'รายรับ',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               ],
             ),
@@ -179,11 +179,11 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                 if (_error != null) setState(() => _error = null);
               },
               onSubmitted: (_) => _save(),
-              style: const TextStyle(fontSize: 14, color: AppColors.ink),
+              style: const TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: InputDecoration(
                 hintText: 'เช่น ค่าเลี้ยงแมว',
                 hintStyle: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   color: AppColors.muted,
                 ),
                 counterText: '',

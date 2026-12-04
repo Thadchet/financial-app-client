@@ -198,7 +198,7 @@ class _PeriodStepper extends StatelessWidget {
           Text(
             label,
             key: const Key('list-period'),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
           arrow(LucideIcons.chevronRight, 'เดือนถัดไป', onNext),
         ],
@@ -243,7 +243,7 @@ class _KindChips extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     color: selected ? fg : AppColors.muted,
                   ),
@@ -281,7 +281,7 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(fontSize: 13, color: AppColors.muted);
+    const muted = TextStyle(fontSize: 14, color: AppColors.muted);
     return Row(
       children: [
         Expanded(
@@ -305,7 +305,7 @@ class _Totals extends StatelessWidget {
                     'รับ ${formatThb(income!, compact: true)}',
                     key: const Key('list-income'),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: AppColors.accent,
                       fontWeight: FontWeight.w500,
                     ),
@@ -317,7 +317,7 @@ class _Totals extends StatelessWidget {
                     'จ่าย ${formatThb(expense!, compact: true)}',
                     key: const Key('list-expense'),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: AppColors.expense,
                       fontWeight: FontWeight.w500,
                     ),
@@ -353,7 +353,7 @@ class _DaySection extends StatelessWidget {
                   child: Text(
                     dayHeaderTh(group.day, now: now),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -363,7 +363,7 @@ class _DaySection extends StatelessWidget {
                     Satang(net.value.abs()),
                     isExpense: net.isNegative,
                   ),
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ],
             ),
@@ -410,7 +410,7 @@ class _Empty extends StatelessWidget {
           SizedBox(height: 12),
           Text(
             'ไม่มีรายการในเดือนนี้',
-            style: TextStyle(fontSize: 14, color: AppColors.muted),
+            style: TextStyle(fontSize: 15, color: AppColors.muted),
           ),
         ],
       ),

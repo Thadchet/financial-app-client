@@ -47,7 +47,7 @@ Future<void> showCurrencySheet(BuildContext context) =>
               ),
               const Text(
                 'ตอนนี้รองรับเงินบาทเท่านั้น',
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
           ),
@@ -76,7 +76,7 @@ class _CycleDaySheet extends StatelessWidget {
             const SizedBox(height: 4),
             const Text(
               'เช่น เงินเดือนออกวันที่ 25 เลือก 25 แล้วรอบจะนับวันที่ 25 ถึง 24 ของเดือนถัดไป',
-              style: TextStyle(fontSize: 13, color: AppColors.muted),
+              style: TextStyle(fontSize: 14, color: AppColors.muted),
             ),
             const SizedBox(height: 16),
             GridView.count(

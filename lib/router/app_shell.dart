@@ -59,7 +59,7 @@ class AppShell extends StatelessWidget {
           children: [
             Icon(icon, size: 22, color: color),
             const SizedBox(height: 2),
-            Text(label, style: TextStyle(fontSize: 10, color: color)),
+            Text(label, style: TextStyle(fontSize: 11, color: color)),
           ],
         ),
       ),

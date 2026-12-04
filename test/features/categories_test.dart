@@ -2,7 +2,6 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:financial_wallet/core/clock.dart';
 import 'package:financial_wallet/core/money.dart';
-import 'package:financial_wallet/core/period.dart';
 import 'package:financial_wallet/db/database.dart';
 import 'package:financial_wallet/db/providers.dart';
 import 'package:financial_wallet/features/categories/categories_screen.dart';
@@ -134,16 +133,6 @@ void main() {
       );
       expect((c.name, c.icon, c.color), ('ชา กาแฟ', 'beer', 0xFF1D4ED8));
     });
-
-    test('usage counts this cycle only', () async {
-      await spend('อาหาร', DateTime(2026, 12, 1));
-      await spend('อาหาร', DateTime(2026, 12, 2));
-      await spend('อาหาร', DateTime(2026, 11, 30));
-      final usage = await CategoryRepository(db)
-          .watchUsage(cycleFor(now, 1))
-          .first;
-      expect(usage[(await cat('อาหาร')).id], 2);
-    });
   });
 
   group('screen', () {
@@ -168,13 +157,13 @@ void main() {
       await tester.pump(Duration.zero);
     }
 
-    testWidgets('lists categories with counts and usage', (tester) async {
+    testWidgets('lists categories with counts', (tester) async {
       await tester.runAsync(() => spend('อาหาร', DateTime(2026, 12, 2)));
       await pump(tester, const CategoriesScreen());
 
       expect(find.text('รายจ่าย (7)'), findsOneWidget);
       expect(find.text('รายรับ (3)'), findsOneWidget);
-      expect(find.text('1 รายการเดือนนี้'), findsOneWidget);
+      expect(find.textContaining('รายการเดือนนี้'), findsNothing);
       expect(find.text('กาแฟ'), findsOneWidget);
 
       await tester.tap(find.text('รายรับ (3)'));

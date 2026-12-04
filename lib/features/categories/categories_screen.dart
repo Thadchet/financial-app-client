@@ -42,7 +42,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         ref.watch(categoriesByKindProvider(_kind)).value ??
         const <CategoryRow>[];
     final counts = ref.watch(categoryCountsByKindProvider).value ?? const {};
-    final usage = ref.watch(categoryUsageProvider).value ?? const {};
 
     return Scaffold(
       body: SafeArea(
@@ -86,7 +85,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 child: Text(
                   'ยังไม่มีหมวดหมู่ — แตะ + เพื่อเพิ่ม',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
               )
             else
@@ -117,7 +116,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       key: ValueKey(c.id),
                       index: i,
                       category: c,
-                      uses: usage[c.id] ?? 0,
                       onTap: () =>
                           showCategoryEditor(context, kind: _kind, existing: c),
                     );
@@ -128,7 +126,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             const Text(
               'ลากที่ ⋮⋮ เพื่อเรียงลำดับ ลำดับนี้ใช้ในหน้าเพิ่มรายการ',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ],
         ),
@@ -195,7 +193,7 @@ class _KindToggle extends StatelessWidget {
               child: Text(
                 '$label (${counts[k] ?? 0})',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? AppColors.ink : AppColors.muted,
                 ),
@@ -227,13 +225,11 @@ class _CategoryRow extends StatelessWidget {
     super.key,
     required this.index,
     required this.category,
-    required this.uses,
     required this.onTap,
   });
 
   final int index;
   final CategoryRow category;
-  final int uses;
   final VoidCallback onTap;
 
   @override
@@ -247,39 +243,24 @@ class _CategoryRow extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: softOf(color),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(iconFor(category.icon), size: 20, color: color),
+              child: Icon(iconFor(category.icon), size: 22, color: color),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    category.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    uses == 0
-                        ? 'ยังไม่มีรายการเดือนนี้'
-                        : '$uses รายการเดือนนี้',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
-                  ),
-                ],
+              child: Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             ReorderableDragStartListener(

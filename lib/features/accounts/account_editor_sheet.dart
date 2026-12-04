@@ -178,14 +178,14 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
     String? prefix,
   }) => InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
+    hintStyle: const TextStyle(fontSize: 15, color: AppColors.muted),
     prefixIcon: prefix == null
         ? null
         : Padding(
             padding: const EdgeInsets.only(left: 14, right: 6),
             child: Text(
               prefix,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: const TextStyle(fontSize: 15, color: AppColors.muted),
             ),
           ),
     prefixIconConstraints: const BoxConstraints(),
@@ -204,7 +204,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
   @override
   Widget build(BuildContext context) {
     final color = Color(_color);
-    const label = TextStyle(fontSize: 12, color: AppColors.muted);
+    const label = TextStyle(fontSize: 13, color: AppColors.muted);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -246,7 +246,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               onChanged: (_) {
                 if (_nameError != null) setState(() => _nameError = null);
               },
-              style: const TextStyle(fontSize: 14, color: AppColors.ink),
+              style: const TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: _decoration(
                 hint: switch (_type) {
                   AccountType.cash => 'เช่น เงินสด',
@@ -271,7 +271,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
                 if (_amountError != null) setState(() => _amountError = null);
               },
               onSubmitted: (_) => _save(),
-              style: const TextStyle(fontSize: 14, color: AppColors.ink),
+              style: const TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: _decoration(
                 hint: '0',
                 prefix: '฿',
@@ -283,7 +283,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               _isCredit
                   ? 'ยอดที่ยังไม่ได้จ่ายบัตรก่อนเริ่มจดในแอป'
                   : 'ยอดก่อนเริ่มจดในแอป รายการต่อจากนี้จะบวกลบจากยอดนี้',
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 14),
             const Text('สี', style: label),
@@ -389,7 +389,7 @@ class _TypeChip extends StatelessWidget {
               Text(
                 accountTypeLabel(type),
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: selected ? color : AppColors.ink,
                 ),

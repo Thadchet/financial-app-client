@@ -309,7 +309,7 @@ class _ProfileCard extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           color: AppColors.muted,
                         ),
                       ),
@@ -331,7 +331,7 @@ class _ProfileCard extends ConsumerWidget {
                             const Text(
                               'G',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFF4285F4),
                               ),
@@ -350,7 +350,7 @@ class _ProfileCard extends ConsumerWidget {
                                   : 'ใช้งานแบบไม่ล็อกอิน',
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: AppColors.muted,
                               ),
                             ),
@@ -428,7 +428,7 @@ class _SyncCard extends ConsumerWidget {
             child: Text(
               text,
               key: const Key('account-sync'),
-              style: const TextStyle(fontSize: 13, color: AppColors.accent),
+              style: const TextStyle(fontSize: 14, color: AppColors.accent),
             ),
           ),
           TextButton(
@@ -436,7 +436,7 @@ class _SyncCard extends ConsumerWidget {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.accent,
               textStyle: const TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -465,7 +465,7 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+              style: const TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ),
           Material(
@@ -527,7 +527,7 @@ class _Row extends StatelessWidget {
               if (value != null)
                 Text(
                   value!,
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
               if (chevron) ...[
                 const SizedBox(width: 6),

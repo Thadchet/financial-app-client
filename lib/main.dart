@@ -13,9 +13,9 @@ Future<void> main() async {
   await initializeDateFormatting('th_TH');
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString(
-      'assets/fonts/IBMPlexSansThai-OFL.txt',
+      'assets/fonts/LINESeedSansTH-OFL.txt',
     );
-    yield LicenseEntryWithLineBreaks(['IBM Plex Sans Thai'], ofl);
+    yield LicenseEntryWithLineBreaks(['LINE Seed Sans TH'], ofl);
   });
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(

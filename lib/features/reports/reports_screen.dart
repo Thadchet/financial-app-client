@@ -13,18 +13,30 @@ import 'report_period.dart';
 import 'report_repository.dart';
 
 /// Design frame: 04 รายงานสรุป
-class ReportsScreen extends ConsumerWidget {
+class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+  // Switching week/month/year swaps every provider for a new family member
+  // that starts empty. Keep the last data on screen until the new one lands,
+  // so the cards and charts don't drop to zero for a frame and jump back.
+  CycleTotals _totals = CycleTotals.zero;
+  List<CategorySpend> _byCategory = const [];
+  List<TrendPoint> _trend = const [];
+
+  @override
+  Widget build(BuildContext context) {
     final period = ref.watch(selectedReportPeriodProvider);
     final isCurrent = ref.watch(isCurrentPeriodProvider(period));
-    final totals =
-        ref.watch(cycleTotalsProvider(period.range)).value ?? CycleTotals.zero;
-    final byCategory =
-        ref.watch(expenseByCategoryProvider(period)).value ?? const [];
-    final trend = ref.watch(trendProvider(period)).value ?? const [];
+    final totals = _totals =
+        ref.watch(cycleTotalsProvider(period.range)).value ?? _totals;
+    final byCategory = _byCategory =
+        ref.watch(expenseByCategoryProvider(period)).value ?? _byCategory;
+    final trend = _trend = ref.watch(trendProvider(period)).value ?? _trend;
     final insight = buildInsight(
       period: period,
       isCurrent: isCurrent,
@@ -102,7 +114,7 @@ class _Header extends ConsumerWidget {
                   Text(
                     period.label,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -212,7 +224,7 @@ class _KindToggle extends StatelessWidget {
                     child: Text(
                       _labels[k]!,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: k == kind
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -254,7 +266,7 @@ class _Summary extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
@@ -376,7 +388,7 @@ class _Breakdown extends StatelessWidget {
                         const Text(
                           'รวม',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: AppColors.muted,
                           ),
                         ),
@@ -400,7 +412,7 @@ class _Breakdown extends StatelessWidget {
                 child: empty
                     ? const Text(
                         'ยังไม่มีรายจ่ายในช่วงนี้',
-                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                        style: TextStyle(fontSize: 14, color: AppColors.muted),
                       )
                     : Column(
                         children: [
@@ -447,12 +459,12 @@ class _LegendRow extends StatelessWidget {
             slice.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: 14),
           ),
         ),
         Text(
           '$percent%',
-          style: const TextStyle(fontSize: 13, color: AppColors.muted),
+          style: const TextStyle(fontSize: 14, color: AppColors.muted),
         ),
       ],
     );
@@ -533,7 +545,7 @@ class _Trend extends StatelessWidget {
                           child: Text(
                             points[i].period.shortLabel,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: last
                                   ? FontWeight.w600
                                   : FontWeight.w400,
@@ -584,7 +596,7 @@ class _Key extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 4),
-      Text(label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
     ],
   );
 }
@@ -610,7 +622,7 @@ class _Insight extends StatelessWidget {
             child: Text(
               text,
               key: const Key('insight'),
-              style: const TextStyle(fontSize: 13, color: AppColors.accent),
+              style: const TextStyle(fontSize: 14, color: AppColors.accent),
             ),
           ),
         ],

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Bundled in assets/fonts (400/500/600), so text renders the same offline.
-/// w700 has no file and falls back to the nearest weight (600).
-const appFontFamily = 'IBM Plex Sans Thai';
+/// Bundled in assets/fonts (400/700), so text renders the same offline.
+/// The font ships only these two weights: w500 renders as Regular and
+/// w600 as Bold (Flutter picks the nearest file).
+const appFontFamily = 'LINE Seed Sans TH';
 
 ThemeData buildAppTheme() {
   final base = ThemeData(

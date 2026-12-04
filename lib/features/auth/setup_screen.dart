@@ -125,7 +125,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     const SizedBox(height: 8),
                     const Text(
                       'ตั้งค่าเล็กน้อยก่อนเริ่มใช้งาน แก้ไขภายหลังได้ในหน้าบัญชี',
-                      style: TextStyle(fontSize: 14, color: AppColors.muted),
+                      style: TextStyle(fontSize: 15, color: AppColors.muted),
                     ),
                     const SizedBox(height: 28),
                     _Labeled(
@@ -284,7 +284,7 @@ class _Labeled extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: AppColors.muted),
+          style: const TextStyle(fontSize: 14, color: AppColors.muted),
         ),
         const SizedBox(height: 6),
         child,
@@ -373,7 +373,7 @@ class _MergeCard extends StatelessWidget {
                 Text(
                   'พบ $count รายการในเครื่องนี้',
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.accent,
                   ),
@@ -383,7 +383,7 @@ class _MergeCard extends StatelessWidget {
                   value
                       ? 'รายการที่จดไว้ก่อนล็อกอินจะถูกย้ายเข้าบัญชีของคุณ'
                       : 'รายการที่จดไว้ก่อนล็อกอินจะอยู่ในเครื่องนี้เท่านั้น',
-                  style: const TextStyle(fontSize: 13, color: AppColors.accent),
+                  style: const TextStyle(fontSize: 14, color: AppColors.accent),
                 ),
               ],
             ),

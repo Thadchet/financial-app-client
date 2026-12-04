@@ -80,7 +80,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 children: [
                   const Text(
                     'ยอดรวมทุกบัญชี',
-                    style: TextStyle(fontSize: 13, color: AppColors.muted),
+                    style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -99,7 +99,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   const SizedBox(height: 2),
                   const Text(
                     'หักยอดค้างบัตรเครดิตแล้ว',
-                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -139,7 +139,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             const Text(
               'ลากที่ ⋮⋮ เพื่อเรียงลำดับ ลำดับนี้ใช้ตอนเลือกบัญชี',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ],
         ),
@@ -223,7 +223,7 @@ class _AccountRow extends StatelessWidget {
                   Text(
                     '${accountTypeLabel(a.type)} · ${accountBalanceLabel(item)}',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: AppColors.muted,
                     ),
                   ),

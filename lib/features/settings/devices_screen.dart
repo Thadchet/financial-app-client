@@ -225,7 +225,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                 const Text(
                   'ไม่รู้จักอุปกรณ์ไหน ให้ออกจากระบบเครื่องนั้นได้ทันที',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               ],
             ],
@@ -291,7 +291,7 @@ class _DeviceRow extends StatelessWidget {
                       ? 'เครื่องนี้'
                       : lastSeenTh(device.lastSeenAt, now: now),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: current ? AppColors.accent : AppColors.muted,
                     fontWeight: current ? FontWeight.w600 : FontWeight.w400,
                   ),
@@ -305,7 +305,7 @@ class _DeviceRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.expense,
                 textStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -333,7 +333,7 @@ class _LoadError extends StatelessWidget {
           const Text(
             'โหลดรายการอุปกรณ์ไม่ได้\nตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.5),
+            style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
           ),
           const SizedBox(height: 8),
           TextButton(

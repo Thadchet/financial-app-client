@@ -132,6 +132,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     messenger.showSnackBar(
       SnackBar(
         content: Text('ลบหมวด ${c.name} แล้ว'),
+        persist: false,
         action: SnackBarAction(
           label: 'เลิกทำ',
           onPressed: () => repo.unarchive(c.id),

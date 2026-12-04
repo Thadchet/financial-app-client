@@ -116,6 +116,8 @@ class _Form extends ConsumerWidget {
       messenger.showSnackBar(
         SnackBar(
           content: const Text('ลบรายการแล้ว'),
+          // Snackbars with an action stay up until dismissed by default.
+          persist: false,
           action: SnackBarAction(
             label: 'เลิกทำ',
             onPressed: () => repo.restore(id),

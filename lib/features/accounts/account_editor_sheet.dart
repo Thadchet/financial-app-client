@@ -164,6 +164,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
     messenger.showSnackBar(
       SnackBar(
         content: Text('ลบบัญชี ${a.name} แล้ว'),
+        persist: false,
         action: SnackBarAction(
           label: 'เลิกทำ',
           onPressed: () => repo.unarchive(a.id),

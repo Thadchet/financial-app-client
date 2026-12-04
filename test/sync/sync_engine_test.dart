@@ -134,8 +134,11 @@ void main() {
     final b = device();
     await b.engine.sync();
 
-    await a.setNote(id, 'from A', DateTime.utc(2026, 12, 3, 10));
-    await b.setNote(id, 'from B (newer)', DateTime.utc(2026, 12, 3, 11));
+    // Edits must be newer than the row's creation (real clock), so offset
+    // from now instead of fixed dates.
+    DateTime at(int h) => DateTime.now().toUtc().add(Duration(hours: h));
+    await a.setNote(id, 'from A', at(1));
+    await b.setNote(id, 'from B (newer)', at(2));
 
     await b.engine.sync(); // server: B
     await a.engine.sync(); // A's older edit loses on pull
@@ -147,8 +150,8 @@ void main() {
     );
 
     // Other order: an older push is refused by the server.
-    await a.setNote(id, 'A again', DateTime.utc(2026, 12, 3, 13));
-    await b.setNote(id, 'B stale', DateTime.utc(2026, 12, 3, 12));
+    await a.setNote(id, 'A again', at(4));
+    await b.setNote(id, 'B stale', at(3));
     await a.engine.sync();
     await b.engine.sync();
     expect((await b.tx(id))!.note, 'A again');

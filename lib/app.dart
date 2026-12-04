@@ -21,7 +21,7 @@ class WalletApp extends ConsumerWidget {
       return const ColoredBox(color: AppColors.bg);
     }
     return MaterialApp.router(
-      title: 'Wallet',
+      title: 'Money Crisis',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       locale: const Locale('th', 'TH'),

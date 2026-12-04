@@ -1,4 +1,4 @@
-# Financial Wallet
+# Money Crisis
 
 A Thai personal-finance app for iOS, built with Flutter. Record income and
 expenses, track balances across accounts, and see spending by category and

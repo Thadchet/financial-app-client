@@ -1,12 +1,13 @@
 // Draws the app icon (option C: rising bars + coin) as PNGs for
 // flutter_launcher_icons. Run from the project root:
 //   swift tool/make_icon.swift
-// Writes assets/icon/icon.png (full-bleed, opaque; iOS masks the corners)
-// and assets/icon/foreground.png (transparent; Android adaptive foreground).
+// Writes assets/icon/icon.png (full-bleed, opaque; iOS masks the corners),
+// assets/icon/foreground.png (transparent; Android adaptive foreground) and
+// the iOS launch screen art (transparent, 120 pt at 1x/2x/3x; the launch
+// storyboard paints the green behind it).
 import AppKit
 import CoreGraphics
 
-let size = 1024
 let green = CGColor(srgbRed: 0x16 / 255, green: 0x72 / 255, blue: 0x5E / 255, alpha: 1)
 let gold = CGColor(srgbRed: 0xF5 / 255, green: 0xC2 / 255, blue: 0x6B / 255, alpha: 1)
 let goldRing = CGColor(srgbRed: 0xB7 / 255, green: 0x79 / 255, blue: 0x1F / 255, alpha: 1)
@@ -31,7 +32,7 @@ func drawArt(_ c: CGContext) {
   c.strokeEllipse(in: CGRect(x: 84 - 7, y: 36 - 7, width: 14, height: 14))
 }
 
-func render(_ path: String, background: Bool, artScale: CGFloat) {
+func render(_ path: String, size: Int = 1024, background: Bool, artScale: CGFloat) {
   let space = CGColorSpace(name: CGColorSpace.sRGB)!
   let c = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
                     bytesPerRow: 0, space: space,
@@ -63,3 +64,9 @@ try! FileManager.default.createDirectory(atPath: "assets/icon",
 render("assets/icon/icon.png", background: true, artScale: 1)
 // Adaptive icons show the middle 72 of 108 dp, so shrink the art to match.
 render("assets/icon/foreground.png", background: false, artScale: 72 / 108)
+
+let launch = "ios/Runner/Assets.xcassets/LaunchImage.imageset"
+for (scale, suffix) in [(1, ""), (2, "@2x"), (3, "@3x")] {
+  render("\(launch)/LaunchImage\(suffix).png", size: 120 * scale,
+         background: false, artScale: 1)
+}

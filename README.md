@@ -1,6 +1,42 @@
-# financial_wallet
+# Financial Wallet
 
-A new Flutter project.
+A Thai personal-finance app for iOS, built with Flutter. Record income and
+expenses, track balances across accounts, and see spending by category and
+over time. It works offline and can sync across devices with a Google
+account.
+
+## Features
+
+- **Transactions:** add, edit and delete income and expenses, with undo.
+- **Accounts:** several accounts (cash, bank and so on), each with its own
+  balance.
+- **Categories:** built-in and custom categories for each kind.
+- **Reports:** totals, spending by category and trends by week, month or year.
+- **Sync:** optional Google sign-in syncs data through Supabase.
+
+## Run it
+
+Needs Flutter 3.47 or later and Xcode.
+
+```bash
+flutter pub get
+flutter run --dart-define-from-file=env.json
+flutter test
+```
+
+Without `env.json` the app runs in guest mode with local data only (see
+below).
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `lib/features/` | Screens and state, one folder per feature |
+| `lib/db/` | Drift (SQLite) database and outbox |
+| `lib/sync/` | Sync engine, Supabase backend, controller |
+| `lib/ui/` | Theme, design tokens and shared widgets |
+| `supabase/migrations/` | Server schema |
+| `tool/make_icon.swift` | Draws the app icon and launch screen art |
 
 ## Google sign-in and sync
 

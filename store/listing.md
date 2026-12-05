@@ -50,9 +50,10 @@ Money Crisis ช่วยให้คุณรู้ว่าเงินแต�
 
 ## Screenshots
 
-iPhone 6.9" display: upload `store/screenshots/01-home.jpg` to `05-welcome.jpg` in order
-(1320 × 2868, no alpha). Apple scales them for smaller iPhones. No iPad
-screenshots are needed because the app is iPhone-only.
+App Store Connect now asks for one iPhone set at 6.3" (1206 × 2622) and scales
+it for other sizes. `store/screenshots-6.3/` holds that set (uploaded);
+`store/screenshots/` keeps the 1320 × 2868 originals. No iPad screenshots are
+needed because the app is iPhone-only.
 
 ## App Review information
 

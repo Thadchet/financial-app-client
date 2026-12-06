@@ -58,4 +58,4 @@ Money Crisis ("แอป") เป็นแอปจดรายรับรา�
 
 ## ติดต่อ
 
-TODO: อีเมลสำหรับติดต่อ
+อีเมล: b.bosskungzz@gmail.com

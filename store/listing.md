@@ -13,8 +13,8 @@ Fields marked TODO need your input.
 | Secondary category | Productivity (optional) |
 | Age rating | 4+ (answer "None" to every question) |
 | Price | Free |
-| Privacy Policy URL | TODO: public link to `store/privacy-policy.md` once posted |
-| Support URL | TODO: public page with a way to contact you |
+| Privacy Policy URL | https://thadchet.github.io/financial-app-client/privacy.html |
+| Support URL | https://thadchet.github.io/financial-app-client/ |
 | Copyright | 2026 Thadchet Kittichotikul |
 
 ## Version 1.0 page

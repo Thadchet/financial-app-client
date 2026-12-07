@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../db/database.dart';
@@ -8,27 +13,39 @@ import '../../db/providers.dart';
 import '../../sync/supabase_backend.dart';
 
 /// How the user got past the welcome screen.
-enum SignInMode { guest, google }
+enum SignInMode {
+  guest,
+  google,
+  apple;
 
-class GoogleAccount {
-  const GoogleAccount({required this.email, this.displayName});
+  /// Signed in to an account that syncs (Google or Apple).
+  bool get hasAccount => this != guest;
+}
 
-  final String email;
+/// Who signed in. Apple only shares the email and name on the first
+/// sign-in, and the email may be a private relay address.
+class AuthAccount {
+  const AuthAccount({this.email, this.displayName});
+
+  final String? email;
   final String? displayName;
 }
 
-/// Thrown when Google sign-in cannot run in this build (no Supabase
-/// project or OAuth client configured).
+/// Thrown when sign-in cannot run in this build (no Supabase project or
+/// OAuth client configured).
 class AuthNotConfigured implements Exception {
   const AuthNotConfigured();
 }
 
-/// Google sign-in boundary: Google identity plus the sync server session.
+/// Sign-in boundary: Google or Apple identity plus the sync server session.
 abstract interface class AuthService {
   /// Null when the user cancelled.
-  Future<GoogleAccount?> signInWithGoogle();
+  Future<AuthAccount?> signInWithGoogle();
 
-  /// Forget the Google session on this device. Never throws.
+  /// Null when the user cancelled.
+  Future<AuthAccount?> signInWithApple();
+
+  /// Forget the session on this device. Never throws.
   Future<void> signOut();
 }
 
@@ -36,7 +53,11 @@ class NotConfiguredAuthService implements AuthService {
   const NotConfiguredAuthService();
 
   @override
-  Future<GoogleAccount?> signInWithGoogle() async =>
+  Future<AuthAccount?> signInWithGoogle() async =>
+      throw const AuthNotConfigured();
+
+  @override
+  Future<AuthAccount?> signInWithApple() async =>
       throw const AuthNotConfigured();
 
   @override
@@ -59,9 +80,17 @@ abstract final class GoogleConfig {
   };
 }
 
-/// Signs the sync server in with Google's tokens, and out again.
+/// Signs the sync server in with Google's or Apple's tokens, and out again.
 abstract interface class ServerSession {
   Future<void> signIn({required String idToken, String? accessToken});
+
+  /// [nonce] is the raw nonce whose SHA-256 went to Apple. Returns the
+  /// account email the server knows, since Apple only sends it once.
+  Future<String?> signInWithApple({
+    required String idToken,
+    required String nonce,
+  });
+
   Future<void> signOut();
 }
 
@@ -79,18 +108,47 @@ class SupabaseSession implements ServerSession {
       );
 
   @override
+  Future<String?> signInWithApple({
+    required String idToken,
+    required String nonce,
+  }) async {
+    final res = await _client.auth.signInWithIdToken(
+      provider: sb.OAuthProvider.apple,
+      idToken: idToken,
+      nonce: nonce,
+    );
+    return res.user?.email;
+  }
+
+  @override
   Future<void> signOut() => _client.auth.signOut();
 }
 
+/// Shows Apple's system sheet; swapped out in tests.
+typedef AppleCredentialRequest =
+    Future<AuthorizationCredentialAppleID> Function({
+      required List<AppleIDAuthorizationScopes> scopes,
+      String? nonce,
+    });
+
 /// Design frame A2 เลือกบัญชี Google: the account chooser is the system's
-/// own sheet, shown by `google_sign_in`. The ID token then opens a session
-/// on the sync server.
-class GoogleSignInAuthService implements AuthService {
-  GoogleSignInAuthService({GoogleSignIn? google, this.server})
-    : _google = google ?? GoogleSignIn.instance;
+/// own sheet, shown by `google_sign_in` (or Apple's sheet for Sign in with
+/// Apple). The ID token then opens a session on the sync server.
+class NativeAuthService implements AuthService {
+  NativeAuthService({
+    GoogleSignIn? google,
+    this.server,
+    this.googleEnabled = true,
+    AppleCredentialRequest? apple,
+  }) : _google = google ?? GoogleSignIn.instance,
+       _apple = apple ?? SignInWithApple.getAppleIDCredential;
 
   final GoogleSignIn _google;
+  final AppleCredentialRequest _apple;
   final ServerSession? server;
+
+  /// False when this build has no Google OAuth client.
+  final bool googleEnabled;
   Future<void>? _init;
 
   Future<void> _ready() => _init ??= _google
@@ -108,7 +166,8 @@ class GoogleSignInAuthService implements AuthService {
       });
 
   @override
-  Future<GoogleAccount?> signInWithGoogle() async {
+  Future<AuthAccount?> signInWithGoogle() async {
+    if (!googleEnabled) throw const AuthNotConfigured();
     await _ready();
     if (!_google.supportsAuthenticate()) throw const AuthNotConfigured();
     try {
@@ -121,7 +180,7 @@ class GoogleSignInAuthService implements AuthService {
         );
         await server.signIn(idToken: idToken, accessToken: auth?.accessToken);
       }
-      return GoogleAccount(email: user.email, displayName: user.displayName);
+      return AuthAccount(email: user.email, displayName: user.displayName);
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
       if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
@@ -133,6 +192,40 @@ class GoogleSignInAuthService implements AuthService {
   }
 
   static const _scopes = ['email', 'profile'];
+
+  @override
+  Future<AuthAccount?> signInWithApple() async {
+    final nonce = _rawNonce();
+    final AuthorizationCredentialAppleID credential;
+    try {
+      credential = await _apple(
+        scopes: const [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: sha256.convert(utf8.encode(nonce)).toString(),
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return null;
+      rethrow;
+    }
+    var email = credential.email;
+    if (server case final server?) {
+      final idToken = credential.identityToken;
+      if (idToken == null) throw StateError('Apple returned no ID token');
+      email ??= await server.signInWithApple(idToken: idToken, nonce: nonce);
+    }
+    final name = [
+      credential.givenName,
+      credential.familyName,
+    ].whereType<String>().join(' ').trim();
+    return AuthAccount(email: email, displayName: name.isEmpty ? null : name);
+  }
+
+  static String _rawNonce() {
+    final random = Random.secure();
+    return base64UrlEncode(List.generate(32, (_) => random.nextInt(256)));
+  }
 
   @override
   Future<void> signOut() async {
@@ -151,16 +244,17 @@ class GoogleSignInAuthService implements AuthService {
   }
 }
 
-/// Google sign-in only makes sense with somewhere to sync to.
+/// Signing in only makes sense with somewhere to sync to.
 final authServiceProvider = Provider<AuthService>(
-  (_) => GoogleConfig.isConfigured && SupabaseConfig.isConfigured
-      ? GoogleSignInAuthService(
+  (_) => SupabaseConfig.isConfigured
+      ? NativeAuthService(
           server: SupabaseSession(sb.Supabase.instance.client),
+          googleEnabled: GoogleConfig.isConfigured,
         )
       : const NotConfiguredAuthService(),
 );
 
-/// Null on first launch, before the user picked guest or Google.
+/// Null on first launch, before the user picked guest, Google or Apple.
 final signInModeProvider = StreamProvider<SignInMode?>((ref) {
   return ref
       .watch(databaseProvider)
@@ -179,20 +273,32 @@ class AuthActions {
       _db.writeKv(KvKeys.signInMode, SignInMode.guest.name);
 
   /// Returns false when the user cancelled. Throws [AuthNotConfigured].
-  Future<bool> signInWithGoogle() async {
-    final account = await _ref.read(authServiceProvider).signInWithGoogle();
+  Future<bool> signInWithGoogle() async => _finish(
+    await _ref.read(authServiceProvider).signInWithGoogle(),
+    SignInMode.google,
+  );
+
+  /// Returns false when the user cancelled. Throws [AuthNotConfigured].
+  Future<bool> signInWithApple() async => _finish(
+    await _ref.read(authServiceProvider).signInWithApple(),
+    SignInMode.apple,
+  );
+
+  Future<bool> _finish(AuthAccount? account, SignInMode mode) async {
     if (account == null) return false;
     await _db.transaction(() async {
       final name = account.displayName?.trim();
       if (name != null && name.isNotEmpty) {
         await _db.writeKv(KvKeys.displayName, name);
       }
-      await _db.writeKv(KvKeys.email, account.email);
+      if (account.email case final email?) {
+        await _db.writeKv(KvKeys.email, email);
+      }
       await _db.writeKv(
         KvKeys.signedInAt,
         DateTime.now().toUtc().toIso8601String(),
       );
-      await _db.writeKv(KvKeys.signInMode, SignInMode.google.name);
+      await _db.writeKv(KvKeys.signInMode, mode.name);
     });
     return true;
   }

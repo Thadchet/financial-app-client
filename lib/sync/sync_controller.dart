@@ -59,7 +59,7 @@ class SyncController extends Notifier<SyncPhase> {
 
   @override
   SyncPhase build() {
-    final google = ref.watch(signInModeProvider).value == SignInMode.google;
+    final signedIn = ref.watch(signInModeProvider).value?.hasAccount ?? false;
     final engine = ref.watch(syncEngineProvider);
     ref.onDispose(() {
       _timer?.cancel();
@@ -67,7 +67,7 @@ class SyncController extends Notifier<SyncPhase> {
       _lifecycle?.dispose();
       _lifecycle = null;
     });
-    if (!google || engine == null) return SyncPhase.off;
+    if (!signedIn || engine == null) return SyncPhase.off;
 
     _lifecycle = AppLifecycleListener(onResume: () => schedule(Duration.zero));
     // Every local write lands in the outbox; sync shortly after it settles.

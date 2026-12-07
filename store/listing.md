@@ -21,7 +21,7 @@ Fields marked TODO need your input.
 
 **Promotional text (170 chars max)**
 
-จดรายรับรายจ่ายได้ในไม่กี่วินาที ดูว่าเงินไปไหนด้วยกราฟรายเดือน ใช้ได้แม้ไม่มีเน็ต และซิงก์ทุกเครื่องด้วยบัญชี Google
+จดรายรับรายจ่ายได้ในไม่กี่วินาที ดูว่าเงินไปไหนด้วยกราฟรายเดือน ใช้ได้แม้ไม่มีเน็ต และซิงก์ทุกเครื่องด้วยบัญชี Apple หรือ Google
 
 **Description**
 
@@ -35,7 +35,7 @@ Money Crisis ช่วยให้คุณรู้ว่าเงินแต�
 • รายงานรายสัปดาห์ รายเดือน และรายปี ดูสัดส่วนรายจ่ายตามหมวด และเทียบย้อนหลัง 6 เดือน
 • ลบผิดก็กดเลิกทำได้
 • ใช้งานได้แม้ไม่มีอินเทอร์เน็ต ข้อมูลเก็บไว้ในเครื่อง
-• ล็อกอินด้วย Google เพื่อสำรองข้อมูลและซิงก์หลายเครื่อง หรือใช้แบบไม่ล็อกอินก็ได้
+• ล็อกอินด้วย Apple หรือ Google เพื่อสำรองข้อมูลและซิงก์หลายเครื่อง หรือใช้แบบไม่ล็อกอินก็ได้
 • ลบบัญชีและข้อมูลทั้งหมดได้เองจากในแอป
 
 ไม่มีโฆษณา ไม่ขายข้อมูล
@@ -63,7 +63,7 @@ needed because the app is iPhone-only.
 
   > Money Crisis is a personal income and expense tracker. All features work
   > without an account: on the first screen tap the green text link
-  > "ใช้งานแบบไม่ล็อกอิน" (use without signing in). Signing in with Google is
+  > "ใช้งานแบบไม่ล็อกอิน" (use without signing in). Signing in with Apple or Google is
   > optional and only adds backup and sync across devices. Signed-in users can
   > delete their account and all data from the More tab (เพิ่มเติม) >
   > "ลบบัญชีและข้อมูลทั้งหมด".
@@ -72,7 +72,7 @@ needed because the app is iPhone-only.
 
 ## App Privacy answers
 
-Data collection: **Yes**, only when the user signs in with Google.
+Data collection: **Yes**, only when the user signs in with Apple or Google.
 
 | Data type | Collected | Linked to user | Tracking | Purpose |
 | --- | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Data collection: **Yes**, only when the user signs in with Google.
 | Other Data > device name and platform (devices screen) | Yes | Yes | No | App Functionality |
 
 No tracking, no advertising, no analytics, no third-party SDKs beyond Google
-Sign-In and Supabase (the sync backend).
+Sign-In, Sign in with Apple and Supabase (the sync backend).
 
 ## Export compliance
 

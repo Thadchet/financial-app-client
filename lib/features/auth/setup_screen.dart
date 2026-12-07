@@ -63,7 +63,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   bool get _showMerge =>
-      ref.watch(signInModeProvider).value == SignInMode.google &&
+      (ref.watch(signInModeProvider).value?.hasAccount ?? false) &&
       (ref.watch(localOnlyTransactionCountProvider).value ?? 0) > 0;
 
   Future<void> _run(Future<void> Function(SetupActions) action) async {

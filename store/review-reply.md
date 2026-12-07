@@ -45,3 +45,24 @@ There are no ads, analytics, payment processors or AI services.
 
 Best regards,
 Thadchet Kittichotikul
+
+---
+
+# Reply to App Review: Guideline 4.8 Login Services (1.0, Dec 7 2026)
+
+Sent Dec 7 2026 at 3:44 PM and resubmitted with build 1.0.0 (3), which adds
+Sign in with Apple. Text as sent:
+
+Hello App Review team,
+
+Thank you for the feedback. Build 1.0.0 (3) adds Sign in with Apple as an equivalent login option to Google Sign-In.
+
+- The first screen now shows "ดำเนินการต่อด้วย Apple" (Continue with Apple) above "ดำเนินการต่อด้วย Google". Signed-out users can also choose Apple or Google from the More tab (เพิ่มเติม) > "เข้าสู่ระบบ".
+- Sign in with Apple requests only the user's name and email, and supports Hide My Email.
+- Users who sign in with Apple get the same backup, sync and account deletion as Google users.
+- The welcome screenshot in the App Store listing has been updated to show the new login option.
+
+As before, every feature also works without an account through "ใช้งานแบบไม่ล็อกอิน" (use without signing in).
+
+Best regards,
+Thadchet Kittichotikul

@@ -14,10 +14,13 @@ import 'package:intl/date_symbol_data_local.dart';
 class _FakeAuth implements AuthService {
   _FakeAuth(this.result);
 
-  final GoogleAccount? result;
+  final AuthAccount? result;
 
   @override
-  Future<GoogleAccount?> signInWithGoogle() async => result;
+  Future<AuthAccount?> signInWithGoogle() async => result;
+
+  @override
+  Future<AuthAccount?> signInWithApple() async => result;
 
   @override
   Future<void> signOut() async {}
@@ -128,10 +131,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('ดำเนินการต่อด้วย Google'));
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('ยังเข้าสู่ระบบด้วย Google ไม่ได้'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('ยังเข้าสู่ระบบไม่ได้'), findsOneWidget);
     expect(find.text('ดำเนินการต่อด้วย Google'), findsOneWidget);
     expect(await kv(tester, KvKeys.signInMode), isNull);
     await unmount(tester);
@@ -141,7 +141,7 @@ void main() {
     await pumpApp(
       tester,
       auth: _FakeAuth(
-        const GoogleAccount(email: 'a@example.com', displayName: 'มานี'),
+        const AuthAccount(email: 'a@example.com', displayName: 'มานี'),
       ),
     );
     await tester.tap(find.text('ดำเนินการต่อด้วย Google'));
@@ -153,6 +153,24 @@ void main() {
     );
     expect(await kv(tester, KvKeys.signInMode), 'google');
     expect(await kv(tester, KvKeys.displayName), 'มานี');
+    await unmount(tester);
+  });
+
+  testWidgets('Apple sign-in stores mode, name and email', (tester) async {
+    await pumpApp(
+      tester,
+      auth: _FakeAuth(
+        const AuthAccount(
+          email: 'x@privaterelay.appleid.com',
+          displayName: 'มานี',
+        ),
+      ),
+    );
+    await tester.tap(find.text('ดำเนินการต่อด้วย Apple'));
+    await tester.pumpAndSettle();
+    expect(find.text('ยินดีต้อนรับ, มานี'), findsOneWidget);
+    expect(await kv(tester, KvKeys.signInMode), 'apple');
+    expect(await kv(tester, KvKeys.email), 'x@privaterelay.appleid.com');
     await unmount(tester);
   });
 

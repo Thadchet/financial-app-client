@@ -21,7 +21,10 @@ class _FakeAuth implements AuthService {
   int signOuts = 0;
 
   @override
-  Future<GoogleAccount?> signInWithGoogle() async => null;
+  Future<AuthAccount?> signInWithGoogle() async => null;
+
+  @override
+  Future<AuthAccount?> signInWithApple() async => null;
 
   @override
   Future<void> signOut() async => signOuts++;
@@ -163,7 +166,7 @@ void main() {
     expect(find.text('ตั้งชื่อของคุณ'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('ลบข้อมูลทั้งหมด'), 200);
     expect(find.text('ออกจากระบบ'), findsNothing);
-    expect(find.text('เข้าสู่ระบบด้วย Google'), findsOneWidget);
+    expect(find.text('เข้าสู่ระบบ'), findsNWidgets(2));
     await tester.scrollUntilVisible(find.text('ตั้งชื่อของคุณ'), -200);
 
     await tester.tap(find.byKey(const Key('account-profile')));

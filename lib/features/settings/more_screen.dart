@@ -9,6 +9,7 @@ import '../../sync/sync_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets/confirm_dialog.dart';
 import '../auth/auth_service.dart';
+import '../auth/sign_in_buttons.dart';
 import 'account_actions.dart';
 import 'settings_providers.dart';
 import 'settings_sheets.dart';
@@ -21,7 +22,7 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final google = ref.watch(signInModeProvider).value == SignInMode.google;
+    final signedIn = ref.watch(signInModeProvider).value?.hasAccount ?? false;
     final cycleDay = ref.watch(cycleStartDayProvider).value;
     final bottomInset = MediaQuery.paddingOf(context).bottom + 96;
 
@@ -30,11 +31,22 @@ class MoreScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(message)));
     void soon() => toast('ฟีเจอร์นี้จะมาในเวอร์ชันถัดไป');
 
-    Future<void> signInWithGoogle() async {
+    Future<void> signIn() async {
+      final method = await showModalBottomSheet<SignInMode>(
+        context: context,
+        useRootNavigator: true,
+        backgroundColor: AppColors.surface,
+        showDragHandle: true,
+        builder: (_) => const _SignInSheet(),
+      );
+      if (method == null) return;
+      final actions = ref.read(authActionsProvider);
       try {
-        await ref.read(authActionsProvider).signInWithGoogle();
+        await (method == SignInMode.apple
+            ? actions.signInWithApple()
+            : actions.signInWithGoogle());
       } on AuthNotConfigured {
-        toast('ยังเข้าสู่ระบบด้วย Google ไม่ได้ในเวอร์ชันนี้');
+        toast('ยังเข้าสู่ระบบไม่ได้ในเวอร์ชันนี้');
       } catch (_) {
         toast('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง');
       }
@@ -61,8 +73,8 @@ class MoreScreen extends ConsumerWidget {
             _ProfileCard(onTap: () => _editName(context, ref)),
             const SizedBox(height: 12),
             _SyncCard(
-              google: google,
-              onAction: google
+              signedIn: signedIn,
+              onAction: signedIn
                   ? () async {
                       final c = ref.read(syncControllerProvider.notifier);
                       if (ref.read(syncControllerProvider) == SyncPhase.off) {
@@ -73,7 +85,7 @@ class MoreScreen extends ConsumerWidget {
                         );
                       }
                     }
-                  : signInWithGoogle,
+                  : signIn,
             ),
             _Section(
               title: 'การตั้งค่า',
@@ -129,7 +141,7 @@ class MoreScreen extends ConsumerWidget {
                   value: 'เร็วๆ นี้',
                   onTap: soon,
                 ),
-                if (google)
+                if (signedIn)
                   _Row(
                     icon: LucideIcons.smartphone,
                     label: 'อุปกรณ์ที่เข้าสู่ระบบ',
@@ -148,7 +160,7 @@ class MoreScreen extends ConsumerWidget {
             _Section(
               title: 'บัญชี',
               rows: [
-                if (google)
+                if (signedIn)
                   _Row(
                     icon: LucideIcons.logOut,
                     label: 'ออกจากระบบ',
@@ -158,16 +170,18 @@ class MoreScreen extends ConsumerWidget {
                 else
                   _Row(
                     icon: LucideIcons.logIn,
-                    label: 'เข้าสู่ระบบด้วย Google',
+                    label: 'เข้าสู่ระบบ',
                     chevron: false,
-                    onTap: signInWithGoogle,
+                    onTap: signIn,
                   ),
                 _Row(
                   icon: LucideIcons.trash2,
-                  label: google ? 'ลบบัญชีและข้อมูลทั้งหมด' : 'ลบข้อมูลทั้งหมด',
+                  label: signedIn
+                      ? 'ลบบัญชีและข้อมูลทั้งหมด'
+                      : 'ลบข้อมูลทั้งหมด',
                   color: AppColors.expense,
                   chevron: false,
-                  onTap: () => _deleteAll(context, ref, google: google),
+                  onTap: () => _deleteAll(context, ref, signedIn: signedIn),
                 ),
               ],
             ),
@@ -206,12 +220,12 @@ class MoreScreen extends ConsumerWidget {
   Future<void> _deleteAll(
     BuildContext context,
     WidgetRef ref, {
-    required bool google,
+    required bool signedIn,
   }) async {
     final first = await confirmDestructive(
       context,
-      title: google ? 'ลบบัญชีและข้อมูลทั้งหมด?' : 'ลบข้อมูลทั้งหมด?',
-      body: google
+      title: signedIn ? 'ลบบัญชีและข้อมูลทั้งหมด?' : 'ลบข้อมูลทั้งหมด?',
+      body: signedIn
           ? 'บัญชีจะถูกลบจากเซิร์ฟเวอร์ พร้อมรายการ หมวดหมู่ และการตั้งค่า'
                 'ทั้งหมดในทุกอุปกรณ์ และกู้คืนไม่ได้'
           : 'รายการ หมวดหมู่ และการตั้งค่าทั้งหมดจะถูกลบ และกู้คืนไม่ได้',
@@ -249,9 +263,10 @@ class _ProfileCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final google = ref.watch(signInModeProvider).value == SignInMode.google;
+    final mode = ref.watch(signInModeProvider).value;
+    final signedIn = mode?.hasAccount ?? false;
     final name = ref.watch(displayNameProvider).value;
-    final email = google ? ref.watch(emailProvider).value : null;
+    final email = signedIn ? ref.watch(emailProvider).value : null;
 
     return Material(
       color: AppColors.surface,
@@ -327,7 +342,13 @@ class _ProfileCard extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (google)
+                          if (mode == SignInMode.apple)
+                            const Icon(
+                              Icons.apple,
+                              size: 13,
+                              color: AppColors.ink,
+                            )
+                          else if (signedIn)
                             const Text(
                               'G',
                               style: TextStyle(
@@ -345,9 +366,11 @@ class _ProfileCard extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              google
-                                  ? 'เชื่อมต่อกับ Google'
-                                  : 'ใช้งานแบบไม่ล็อกอิน',
+                              switch (mode) {
+                                SignInMode.google => 'เชื่อมต่อกับ Google',
+                                SignInMode.apple => 'เชื่อมต่อกับ Apple',
+                                _ => 'ใช้งานแบบไม่ล็อกอิน',
+                              },
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -375,17 +398,17 @@ class _ProfileCard extends ConsumerWidget {
 }
 
 class _SyncCard extends ConsumerWidget {
-  const _SyncCard({required this.google, required this.onAction});
+  const _SyncCard({required this.signedIn, required this.onAction});
 
-  final bool google;
+  final bool signedIn;
   final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pending = google ? ref.watch(pendingSyncCountProvider).value : null;
+    final pending = signedIn ? ref.watch(pendingSyncCountProvider).value : null;
     final phase = ref.watch(syncControllerProvider);
     final last = ref.watch(lastSyncAtProvider).value;
-    final (icon, text, action) = google
+    final (icon, text, action) = signedIn
         ? switch (phase) {
             SyncPhase.syncing => (
               LucideIcons.refreshCw,
@@ -443,6 +466,40 @@ class _SyncCard extends ConsumerWidget {
             child: Text(action),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Picks Apple or Google for a guest signing in from the account screen.
+class _SignInSheet extends StatelessWidget {
+  const _SignInSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'เข้าสู่ระบบเพื่อสำรองและซิงก์ข้อมูล',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 16),
+            AppleSignInButton(
+              busy: false,
+              onPressed: () => Navigator.of(context).pop(SignInMode.apple),
+            ),
+            const SizedBox(height: 12),
+            GoogleSignInButton(
+              busy: false,
+              onPressed: () => Navigator.of(context).pop(SignInMode.google),
+            ),
+          ],
+        ),
       ),
     );
   }

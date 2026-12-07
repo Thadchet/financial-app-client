@@ -65,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
 abstract final class KvKeys {
   static const lastAccountId = 'last_account_id';
 
-  /// 'guest' or 'google' once the user is past the welcome screen (A1).
+  /// 'guest', 'google' or 'apple' once the user is past the welcome screen (A1).
   /// Missing = first launch.
   static const signInMode = 'sign_in_mode';
 
@@ -75,7 +75,7 @@ abstract final class KvKeys {
   /// Shown in the home greeting. Null for guests until they set one.
   static const displayName = 'display_name';
 
-  /// Google account email, shown on the account screen (A4).
+  /// Google or Apple account email, shown on the account screen (A4).
   static const email = 'email';
 
   /// ISO 4217 code. Only 'THB' for now.

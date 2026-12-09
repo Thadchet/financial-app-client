@@ -49,7 +49,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -140,7 +140,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 40),
+      padding: const EdgeInsets.only(top: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -157,7 +157,7 @@ class _Hero extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
           const Text(
             'เงินของคุณ\nชัดเจนในทุกบาท',
             style: TextStyle(
@@ -172,17 +172,17 @@ class _Hero extends StatelessWidget {
             'จดรายรับรายจ่ายง่ายๆ ดูสรุปรายเดือน และซิงก์ข้อมูลทุกอุปกรณ์ด้วยบัญชี Apple หรือ Google',
             style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.6),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
           for (final (icon, text) in const [
             (LucideIcons.cloud, 'สำรองข้อมูลอัตโนมัติ ไม่หายแม้เปลี่ยนเครื่อง'),
             (
               LucideIcons.shieldCheck,
-              'ไม่ต้องจำรหัสผ่าน ปลอดภัยด้วย Apple หรือ Google',
+              'ไม่ต้องจำรหัสผ่าน ใช้ Apple หรือ Google',
             ),
             (LucideIcons.smartphone, 'ใช้ได้หลายอุปกรณ์พร้อมกัน'),
           ])
             Padding(
-              padding: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
                   Container(

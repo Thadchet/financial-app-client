@@ -23,6 +23,9 @@ class _FakeAuth implements AuthService {
   Future<AuthAccount?> signInWithApple() async => result;
 
   @override
+  Future<bool> revokeApple() async => true;
+
+  @override
   Future<void> signOut() async {}
 }
 

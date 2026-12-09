@@ -52,13 +52,24 @@ class AccountActions {
   }
 
   /// Delete everything on this device (guest), plus the server account and
-  /// its data (Google). Throws, leaving everything in place, when the server
-  /// account could not be deleted. Back to A1.
-  Future<void> deleteAll() async {
+  /// its data (Google or Apple). Apple accounts first revoke the app's Apple
+  /// tokens, which needs one more Apple confirmation. Throws, leaving
+  /// everything in place, when the server account could not be deleted.
+  /// Returns false, changing nothing, when the user cancelled Apple's sheet.
+  /// Back to A1.
+  Future<bool> deleteAll() async {
     final backend = _ref.read(syncBackendProvider);
-    if (backend?.userId != null) await backend!.deleteAccount();
-    await _ref.read(authServiceProvider).signOut();
+    final auth = _ref.read(authServiceProvider);
+    if (backend?.userId != null) {
+      final mode = await _db.readKv(KvKeys.signInMode);
+      if (mode == SignInMode.apple.name && !await auth.revokeApple()) {
+        return false;
+      }
+      await backend!.deleteAccount();
+    }
+    await auth.signOut();
     await _db.resetAll();
+    return true;
   }
 }
 

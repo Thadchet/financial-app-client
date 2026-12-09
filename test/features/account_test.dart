@@ -19,12 +19,21 @@ import '../sync/fake_backend.dart';
 
 class _FakeAuth implements AuthService {
   int signOuts = 0;
+  int revokes = 0;
+  bool cancelRevoke = false;
 
   @override
   Future<AuthAccount?> signInWithGoogle() async => null;
 
   @override
   Future<AuthAccount?> signInWithApple() async => null;
+
+  @override
+  Future<bool> revokeApple() async {
+    if (cancelRevoke) return false;
+    revokes++;
+    return true;
+  }
 
   @override
   Future<void> signOut() async => signOuts++;
@@ -295,6 +304,45 @@ void main() {
       isEmpty,
     );
     expect(ipad.userId, isNull, reason: 'other devices signed out');
+
+    await unmount(tester);
+  });
+
+  testWidgets('deleting an Apple account revokes Apple tokens first', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    final backend = server.client('u1');
+    final auth = _FakeAuth()..cancelRevoke = true;
+    await tester.runAsync(() async {
+      await signedIn('apple', name: 'มานี');
+      await addTx();
+    });
+    await pumpAccount(tester, auth: auth, backend: backend);
+    await settleSync(tester);
+    expect(find.text('เชื่อมต่อกับ Apple'), findsOneWidget);
+
+    Future<void> deleteAll() async {
+      await tapRow(tester, 'ลบบัญชีและข้อมูลทั้งหมด');
+      await tester.tap(find.text('ดำเนินการต่อ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ลบทั้งหมด'));
+      await settleSync(tester);
+    }
+
+    // Closing Apple's sheet keeps everything.
+    await deleteAll();
+    expect(server.rowsOf(SyncTable.transactions), hasLength(1));
+    expect(await kv(tester, KvKeys.signInMode), 'apple');
+
+    auth.cancelRevoke = false;
+    await deleteAll();
+    expect(auth.revokes, 1);
+    expect(
+      server.rowsOf(SyncTable.transactions, includeDeleted: true),
+      isEmpty,
+    );
+    expect(find.text('ดำเนินการต่อด้วย Apple'), findsOneWidget, reason: 'A1');
 
     await unmount(tester);
   });

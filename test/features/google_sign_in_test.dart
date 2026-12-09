@@ -83,6 +83,12 @@ class _FakeSession implements ServerSession {
     return 'relay@privaterelay.appleid.com';
   }
 
+  String? revokedCode;
+
+  @override
+  Future<void> revokeApple(String authorizationCode) async =>
+      revokedCode = authorizationCode;
+
   @override
   Future<void> signOut() async => signOuts++;
 }
@@ -183,6 +189,30 @@ void main() {
       expect(account.displayName, isNull);
       expect(hashed, isNot(session.nonce), reason: 'Apple gets the hash');
       expect(hashed, hasLength(64));
+    });
+
+    test('revoking sends a fresh authorization code to the server', () async {
+      final session = _FakeSession();
+      final ok = await NativeAuthService(
+        server: session,
+        apple: credential(),
+      ).revokeApple();
+      expect(ok, isTrue);
+      expect(session.revokedCode, 'code');
+    });
+
+    test('cancelling the revoke sheet changes nothing', () async {
+      final session = _FakeSession();
+      final ok = await NativeAuthService(
+        server: session,
+        apple: ({required scopes, nonce}) async =>
+            throw const SignInWithAppleAuthorizationException(
+              code: AuthorizationErrorCode.canceled,
+              message: 'canceled',
+            ),
+      ).revokeApple();
+      expect(ok, isFalse);
+      expect(session.revokedCode, isNull);
     });
 
     test('closing the sheet is a cancel', () async {

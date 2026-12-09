@@ -45,6 +45,11 @@ abstract interface class AuthService {
   /// Null when the user cancelled.
   Future<AuthAccount?> signInWithApple();
 
+  /// Before deleting an Apple account: asks Apple to confirm once more and
+  /// revokes the app's Apple tokens on the server. False when the user
+  /// cancelled the Apple sheet.
+  Future<bool> revokeApple();
+
   /// Forget the session on this device. Never throws.
   Future<void> signOut();
 }
@@ -59,6 +64,9 @@ class NotConfiguredAuthService implements AuthService {
   @override
   Future<AuthAccount?> signInWithApple() async =>
       throw const AuthNotConfigured();
+
+  @override
+  Future<bool> revokeApple() async => throw const AuthNotConfigured();
 
   @override
   Future<void> signOut() async {}
@@ -91,6 +99,10 @@ abstract interface class ServerSession {
     required String nonce,
   });
 
+  /// Revokes the Apple tokens behind a fresh [authorizationCode]
+  /// (supabase/functions/revoke-apple).
+  Future<void> revokeApple(String authorizationCode);
+
   Future<void> signOut();
 }
 
@@ -119,6 +131,10 @@ class SupabaseSession implements ServerSession {
     );
     return res.user?.email;
   }
+
+  @override
+  Future<void> revokeApple(String authorizationCode) => _client.functions
+      .invoke('revoke-apple', body: {'code': authorizationCode});
 
   @override
   Future<void> signOut() => _client.auth.signOut();
@@ -220,6 +236,19 @@ class NativeAuthService implements AuthService {
       credential.familyName,
     ].whereType<String>().join(' ').trim();
     return AuthAccount(email: email, displayName: name.isEmpty ? null : name);
+  }
+
+  @override
+  Future<bool> revokeApple() async {
+    final AuthorizationCredentialAppleID credential;
+    try {
+      credential = await _apple(scopes: const []);
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return false;
+      rethrow;
+    }
+    await server?.revokeApple(credential.authorizationCode);
+    return true;
   }
 
   static String _rawNonce() {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../db/database.dart';
+import '../../ui/color_picker.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'category_repository.dart';
@@ -49,11 +50,6 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   List<String> get _icons => [
     if (!categoryIconChoices.contains(_icon)) _icon,
     ...categoryIconChoices,
-  ];
-
-  List<int> get _colors => [
-    ...categoryColorChoices,
-    if (!categoryColorChoices.contains(_color)) _color,
   ];
 
   @override
@@ -245,7 +241,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               spacing: 12,
               runSpacing: 12,
               children: [
-                for (final c in _colors)
+                for (final c in categoryColorChoices)
                   Semantics(
                     button: true,
                     selected: c == _color,
@@ -268,6 +264,12 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                       ),
                     ),
                   ),
+                CustomColorSwatch(
+                  key: const Key('color-custom'),
+                  current: _color,
+                  isCustom: !categoryColorChoices.contains(_color),
+                  onPicked: (c) => setState(() => _color = c),
+                ),
               ],
             ),
             const SizedBox(height: 16),

@@ -161,6 +161,36 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('a new account can use a custom color', (tester) async {
+      await pumpApp(tester);
+      await go(tester, Routes.addTransaction);
+
+      await tester.tap(find.text('เงินสด'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('เพิ่มบัญชี / บัตร / e-Wallet'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('account-name')),
+        'ออมทรัพย์',
+      );
+
+      final custom = find.byKey(const Key('account-color-custom'));
+      await tester.ensureVisible(custom);
+      await tester.pumpAndSettle();
+      await tester.tap(custom);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('color-hex')), '0EA5E9');
+      await tester.tap(find.text('ใช้สีนี้'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'เพิ่มบัญชี'));
+      await tester.pumpAndSettle();
+      final saved = (await tester.runAsync(() => account('ออมทรัพย์')))!;
+      expect(saved.color, 0xFF0EA5E9);
+
+      await unmount(tester);
+    });
+
     testWidgets('manage: edit, last-account guard, delete and undo', (
       tester,
     ) async {

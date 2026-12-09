@@ -203,6 +203,55 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('picks a custom color by hex', (tester) async {
+      await pump(tester, const CategoriesScreen());
+
+      await tester.tap(find.byTooltip('เพิ่มหมวดหมู่'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('category-name')),
+        'สัตว์เลี้ยง',
+      );
+      await tester.tap(find.byKey(const Key('color-custom')));
+      await tester.pumpAndSettle();
+      expect(find.text('เลือกสี'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('color-hex')), '0EA5E9');
+      await tester.pump();
+      await tester.tap(find.text('ใช้สีนี้'));
+      await tester.pumpAndSettle();
+      expect(find.text('เลือกสี'), findsNothing);
+
+      await tester.tap(find.text('สร้างหมวดหมู่'));
+      await tester.pumpAndSettle();
+      final created = (await tester.runAsync(() => cat('สัตว์เลี้ยง')))!;
+      expect(created.color, 0xFF0EA5E9);
+
+      await unmount(tester);
+    });
+
+    testWidgets('dragging the hue slider changes the color', (tester) async {
+      await pump(tester, const CategoriesScreen());
+
+      await tester.tap(find.byTooltip('เพิ่มหมวดหมู่'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('color-custom')));
+      await tester.pumpAndSettle();
+      final before = tester
+          .widget<TextField>(find.byKey(const Key('color-hex')))
+          .controller!
+          .text;
+      await tester.tap(find.byKey(const Key('color-hue')));
+      await tester.pump();
+      final after = tester
+          .widget<TextField>(find.byKey(const Key('color-hex')))
+          .controller!
+          .text;
+      expect(after, isNot(before));
+
+      await unmount(tester);
+    });
+
     testWidgets('edit, delete and undo', (tester) async {
       await pump(tester, const CategoriesScreen());
 

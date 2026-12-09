@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../db/database.dart';
+import '../../ui/color_picker.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'account_repository.dart';
@@ -57,11 +58,6 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
 
   bool get _isEdit => widget.existing != null;
   bool get _isCredit => _type == AccountType.credit;
-
-  List<int> get _colors => [
-    ...categoryColorChoices,
-    if (!categoryColorChoices.contains(_color)) _color,
-  ];
 
   @override
   void dispose() {
@@ -293,7 +289,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               spacing: 12,
               runSpacing: 12,
               children: [
-                for (final c in _colors)
+                for (final c in categoryColorChoices)
                   Semantics(
                     button: true,
                     selected: c == _color,
@@ -316,6 +312,12 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
                       ),
                     ),
                   ),
+                CustomColorSwatch(
+                  key: const Key('account-color-custom'),
+                  current: _color,
+                  isCustom: !categoryColorChoices.contains(_color),
+                  onPicked: (c) => setState(() => _color = c),
+                ),
               ],
             ),
             const SizedBox(height: 18),

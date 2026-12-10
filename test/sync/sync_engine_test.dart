@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:financial_wallet/core/money.dart';
 import 'package:financial_wallet/db/database.dart';
+import 'package:financial_wallet/features/budgets/budget_repository.dart';
 import 'package:financial_wallet/features/transactions/transaction_repository.dart';
 import 'package:financial_wallet/sync/sync_backend.dart';
 import 'package:financial_wallet/sync/sync_engine.dart';
@@ -231,6 +232,35 @@ void main() {
       );
     },
   );
+
+  test('guest budgets follow folded categories and fold by category', () async {
+    Future<String> food(AppDatabase db) async => (await (db.select(
+      db.categories,
+    )..where((c) => c.name.equals('อาหาร'))).getSingle()).id;
+
+    final a = device();
+    await BudgetRepository(a.db).set(await food(a.db), Satang(800000));
+    await BudgetRepository(a.db).set(null, Satang(3000000));
+    await a.engine.sync();
+    final serverFood = await food(a.db);
+
+    final b = device();
+    final guestFood = await food(b.db);
+    await BudgetRepository(b.db).set(guestFood, Satang(500000));
+    await BudgetRepository(b.db).set('missing', Satang(100));
+    await b.engine.sync();
+
+    final onB = await (b.db.select(
+      b.db.budgets,
+    )..where((x) => x.deletedAt.isNull())).get();
+    expect(onB.map((x) => x.categoryId).toSet(), {serverFood, null, 'missing'});
+    expect(
+      onB.firstWhere((x) => x.categoryId == serverFood).amount,
+      800000,
+      reason: 'guest food budget folded into the server one',
+    );
+    expect(server.rowsOf(SyncTable.budgets), hasLength(3));
+  });
 
   test('accounts of different users stay apart', () async {
     final a = device('u1');

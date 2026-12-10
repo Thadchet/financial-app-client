@@ -203,6 +203,8 @@ class SyncEngine {
       key: 'type, name',
       ref: 'account_id',
     );
+    // After categories, so both sides point at the same category ids.
+    await _foldDuplicates(SyncTable.budgets, key: 'category_id');
 
     if (await _db.readKv(KvKeys.mergeLocalData) != '0') return;
     final signedInAt = await _db.readKv(KvKeys.signedInAt);
@@ -215,6 +217,9 @@ class SyncEngine {
       'server_seq IS NULL AND created_at < ?',
       [Variable(before)],
     );
+    await _deleteUnsynced('budgets', 'server_seq IS NULL AND created_at < ?', [
+      Variable(before),
+    ]);
     await _deleteUnsynced(
       'accounts',
       'server_seq IS NULL AND created_at < ? '
@@ -237,10 +242,10 @@ class SyncEngine {
   Future<void> _foldDuplicates(
     SyncTable t, {
     required String key,
-    required String ref,
+    String? ref,
   }) async {
     final cols = key.split(',').map((c) => c.trim()).toList();
-    final match = cols.map((c) => 'l.$c = s.$c').join(' AND ');
+    final match = cols.map((c) => 'l.$c IS s.$c').join(' AND ');
     final pairs = await _db
         .customSelect(
           'SELECT l.id AS local_id, MIN(s.id) AS server_id '
@@ -253,11 +258,25 @@ class SyncEngine {
     for (final p in pairs) {
       final localId = p.read<String>('local_id');
       final serverId = p.read<String>('server_id');
-      await _db.customUpdate(
-        'UPDATE transactions SET $ref = ? WHERE $ref = ?',
-        variables: [Variable(serverId), Variable(localId)],
-        updates: {_db.transactions},
-      );
+      if (ref != null) {
+        await _db.customUpdate(
+          'UPDATE transactions SET $ref = ? WHERE $ref = ?',
+          variables: [Variable(serverId), Variable(localId)],
+          updates: {_db.transactions},
+        );
+      }
+      if (t == SyncTable.categories) {
+        await _db.customUpdate(
+          'UPDATE budgets SET category_id = ?, updated_at = ? '
+          'WHERE category_id = ?',
+          variables: [
+            Variable(serverId),
+            Variable(DateTime.now().millisecondsSinceEpoch ~/ 1000),
+            Variable(localId),
+          ],
+          updates: {_db.budgets},
+        );
+      }
       // Remapped rows are unsynced, so the push sends the new reference.
       await _deleteUnsynced(t.sqlName, 'id = ?', [Variable(localId)]);
     }

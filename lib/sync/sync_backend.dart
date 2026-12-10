@@ -3,7 +3,8 @@
 enum SyncTable {
   accounts,
   categories,
-  transactions;
+  transactions,
+  budgets;
 
   /// Same name locally (SQLite), on the server (Postgres) and in the outbox.
   String get sqlName => name;

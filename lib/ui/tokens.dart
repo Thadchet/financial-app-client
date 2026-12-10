@@ -12,6 +12,11 @@ abstract final class AppColors {
   static const accentSoft = Color(0xFFE3F1EC);
   static const expense = Color(0xFFC2410C);
   static const expenseSoft = Color(0xFFFBEDE5);
+
+  /// Budget "ใกล้เต็ม" / ahead of pace (B1, B3).
+  static const warn = Color(0xFFD08A0A);
+  static const warnSoft = Color(0xFFFDF1DE);
+  static const warnInk = Color(0xFF8A5A00);
 }
 
 abstract final class AppRadius {

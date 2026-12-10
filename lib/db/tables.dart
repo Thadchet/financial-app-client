@@ -62,12 +62,28 @@ class Transactions extends Table with SyncColumns {
   DateTimeColumn get occurredOn => dateTime()();
 }
 
+/// A spending limit per budget cycle ("รอบเดือน"), for one expense category
+/// or, when [categoryId] is null, for all expenses ("งบรวม").
+///
+/// At most one live budget per category is expected; if two devices create
+/// one offline, readers keep the most recently updated.
+@DataClassName('BudgetRow')
+class Budgets extends Table with SyncColumns {
+  /// No foreign key: a budget may arrive from the server before its
+  /// category does.
+  TextColumn get categoryId => text().nullable()();
+
+  /// Satang per cycle, always positive.
+  // ignore: recursive_getters
+  IntColumn get amount => integer().check(amount.isBiggerThanValue(0))();
+}
+
 /// Pending local changes waiting to be pushed by the sync engine.
 @DataClassName('OutboxRow')
 class Outbox extends Table {
   IntColumn get seq => integer().autoIncrement()();
   TextColumn get entity =>
-      text()(); // 'accounts' | 'categories' | 'transactions'
+      text()(); // 'accounts' | 'categories' | 'transactions' | 'budgets'
   TextColumn get rowId => text()();
   DateTimeColumn get queuedAt => dateTime().withDefault(currentDateAndTime)();
 }

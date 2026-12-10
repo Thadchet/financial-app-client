@@ -12,19 +12,24 @@ part 'database.g.dart';
 const _uuid = Uuid();
 String newId() => _uuid.v4();
 
-@DriftDatabase(tables: [Accounts, Categories, Transactions, Outbox, Kv])
+@DriftDatabase(
+  tables: [Accounts, Categories, Transactions, Budgets, Outbox, Kv],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'wallet'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await seedDefaults(this);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(budgets);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

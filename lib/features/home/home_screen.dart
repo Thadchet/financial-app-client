@@ -324,7 +324,12 @@ class _Modules extends StatelessWidget {
               onTap: () => context.go(Routes.transactions),
             ),
             const SizedBox(width: 10),
-            const _Module(icon: LucideIcons.target, label: 'งบประมาณ'),
+            _Module(
+              icon: LucideIcons.target,
+              label: 'งบประมาณ',
+              enabled: true,
+              onTap: () => context.push(Routes.budgets),
+            ),
             const SizedBox(width: 10),
             const _Module(icon: LucideIcons.piggyBank, label: 'เงินออม'),
             const SizedBox(width: 10),

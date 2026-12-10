@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../db/database.dart';
 import '../features/accounts/accounts_screen.dart';
+import '../features/budgets/budget_detail_screen.dart';
+import '../features/budgets/budgets_screen.dart';
 import '../features/settings/devices_screen.dart';
 import '../features/auth/onboarding.dart';
 import '../features/auth/setup_screen.dart';
@@ -28,6 +30,8 @@ abstract final class Routes {
   static const categories = '/categories';
   static const accounts = '/accounts';
   static const devices = '/devices';
+  static const budgets = '/budgets';
+  static String budget(String id) => '/budget/$id';
   static String categoriesFor(EntryKind kind) =>
       '$categories?kind=${kind.name}';
 }
@@ -112,6 +116,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           fullscreenDialog: true,
           child: AddTransactionScreen(editId: state.pathParameters['id']),
         ),
+      ),
+      GoRoute(path: Routes.budgets, builder: (_, _) => const BudgetsScreen()),
+      GoRoute(
+        path: '/budget/:id',
+        builder: (_, state) =>
+            BudgetDetailScreen(budgetId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.categories,

@@ -188,7 +188,7 @@ class _KindToggle extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.surface : Colors.transparent,
+                color: selected ? AppColors.thumb : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -235,7 +235,7 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(category.color);
+    final color = userColor(category.color);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -268,12 +268,12 @@ class _CategoryRow extends StatelessWidget {
               index: index,
               child: Semantics(
                 label: tr.dragToReorder(category.name),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(
                     LucideIcons.gripVertical,
                     size: 18,
-                    color: Color(0xFFB6BBC4),
+                    color: AppColors.chevron,
                   ),
                 ),
               ),

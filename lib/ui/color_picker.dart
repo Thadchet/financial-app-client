@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'icons.dart';
 import 'tokens.dart';
 import 'theme.dart';
 import '../l10n/strings.dart';
@@ -107,7 +108,7 @@ class _ColorPickerSheetState extends State<_ColorPickerSheet> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
                     ],
-                    style: const TextStyle(fontSize: 15, color: AppColors.ink),
+                    style: TextStyle(fontSize: 15, color: AppColors.ink),
                     decoration: InputDecoration(
                       prefixText: '#',
                       counterText: '',
@@ -140,7 +141,7 @@ class _ColorPickerSheetState extends State<_ColorPickerSheet> {
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(_argb),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
+                  backgroundColor: AppColors.accentFill,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
                     fontFamily: appFontFamily,
@@ -328,13 +329,15 @@ class CustomColorSwatch extends StatelessWidget {
           height: 28,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isCustom ? Color(current) : null,
+            color: isCustom ? userColor(current) : null,
             gradient: isCustom
                 ? null
                 : SweepGradient(colors: _HueSlider._rainbow),
-            border: isCustom ? Border.all(color: Colors.white, width: 2) : null,
+            border: isCustom
+                ? Border.all(color: AppColors.surface, width: 2)
+                : null,
             boxShadow: isCustom
-                ? [BoxShadow(color: Color(current), spreadRadius: 2)]
+                ? [BoxShadow(color: userColor(current), spreadRadius: 2)]
                 : null,
           ),
           child: Icon(

@@ -188,7 +188,7 @@ class _Form extends ConsumerWidget {
             child: FilledButton(
               onPressed: canSave ? save : null,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accent,
+                backgroundColor: AppColors.accentFill,
                 disabledBackgroundColor: AppColors.line,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
@@ -234,8 +234,8 @@ class _Tone {
   final Color bg;
 
   static _Tone of(EntryKind kind) => kind == EntryKind.expense
-      ? const _Tone(AppColors.expense, AppColors.expenseSoft)
-      : const _Tone(AppColors.accent, AppColors.accentSoft);
+      ? _Tone(AppColors.expense, AppColors.expenseSoft)
+      : _Tone(AppColors.accent, AppColors.accentSoft);
 }
 
 class _TopBar extends StatelessWidget {
@@ -253,7 +253,7 @@ class _TopBar extends StatelessWidget {
           shape: const CircleBorder(),
           child: IconButton(
             tooltip: tr.close,
-            icon: const Icon(LucideIcons.x, size: 20, color: AppColors.ink),
+            icon: Icon(LucideIcons.x, size: 20, color: AppColors.ink),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -272,7 +272,7 @@ class _TopBar extends StatelessWidget {
             shape: const CircleBorder(),
             child: IconButton(
               tooltip: tr.deleteTx,
-              icon: const Icon(
+              icon: Icon(
                 LucideIcons.trash2,
                 size: 20,
                 color: AppColors.expense,
@@ -307,7 +307,7 @@ class _KindToggle extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.surface : Colors.transparent,
+                color: selected ? AppColors.thumb : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -361,10 +361,7 @@ class _AmountInput extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text(
-              '฿',
-              style: TextStyle(fontSize: 28, color: AppColors.muted),
-            ),
+            Text('฿', style: TextStyle(fontSize: 28, color: AppColors.muted)),
             const SizedBox(width: 6),
             IntrinsicWidth(
               child: TextFormField(
@@ -377,13 +374,13 @@ class _AmountInput extends StatelessWidget {
                 ),
                 inputFormatters: [_AmountFormatter()],
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 52,
                   fontWeight: FontWeight.w600,
                   color: AppColors.ink,
                   height: 1.2,
                 ),
-                decoration: const InputDecoration.collapsed(
+                decoration: InputDecoration.collapsed(
                   hintText: '0',
                   hintStyle: TextStyle(color: AppColors.line),
                 ),
@@ -592,7 +589,7 @@ class _Fields extends StatelessWidget {
   final VoidCallback onPickAccount;
   final ValueChanged<String> onNoteChanged;
 
-  static const _valueStyle = TextStyle(
+  static TextStyle get _valueStyle => TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
     color: AppColors.ink,
@@ -670,10 +667,7 @@ class _FieldRow extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: AppColors.muted),
             const SizedBox(width: 12),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 15, color: AppColors.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 15, color: AppColors.muted)),
             const SizedBox(width: 12),
             Expanded(
               child: Align(alignment: Alignment.centerRight, child: child),

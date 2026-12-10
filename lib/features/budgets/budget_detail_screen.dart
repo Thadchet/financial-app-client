@@ -179,10 +179,7 @@ class _RingCard extends StatelessWidget {
                     ),
                     Text(
                       '${_baht(spent)} / ${_baht(line.amount)}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -212,6 +209,8 @@ class _RingCard extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   _RingPainter({required this.ratio, required this.color});
 
+  final Color trackColor = AppColors.line;
+
   final double ratio;
   final Color color;
 
@@ -222,7 +221,7 @@ class _RingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = AppColors.line;
+      ..color = trackColor;
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
     canvas.drawArc(
       rect,
@@ -237,7 +236,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.ratio != ratio || old.color != color;
+      old.ratio != ratio || old.color != color || old.trackColor != trackColor;
 }
 
 class _Entries extends ConsumerWidget {

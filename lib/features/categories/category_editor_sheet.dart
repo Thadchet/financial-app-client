@@ -138,7 +138,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(_color);
+    final color = userColor(_color);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -160,7 +160,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                 ),
                 Text(
                   widget.kind == EntryKind.expense ? tr.expense : tr.income,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               ],
             ),
@@ -175,13 +175,10 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                 if (_error != null) setState(() => _error = null);
               },
               onSubmitted: (_) => _save(),
-              style: const TextStyle(fontSize: 15, color: AppColors.ink),
+              style: TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: InputDecoration(
                 hintText: tr.categoryHint,
-                hintStyle: const TextStyle(
-                  fontSize: 15,
-                  color: AppColors.muted,
-                ),
+                hintStyle: TextStyle(fontSize: 15, color: AppColors.muted),
                 counterText: '',
                 errorText: _error,
                 filled: true,
@@ -251,13 +248,18 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: Color(c),
+                          color: userColor(c),
                           shape: BoxShape.circle,
                           border: c == _color
-                              ? Border.all(color: Colors.white, width: 2)
+                              ? Border.all(color: AppColors.surface, width: 2)
                               : null,
                           boxShadow: c == _color
-                              ? [BoxShadow(color: Color(c), spreadRadius: 2)]
+                              ? [
+                                  BoxShadow(
+                                    color: userColor(c),
+                                    spreadRadius: 2,
+                                  ),
+                                ]
                               : null,
                         ),
                       ),
@@ -277,7 +279,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               child: FilledButton(
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
+                  backgroundColor: AppColors.accentFill,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
                     fontFamily: appFontFamily,

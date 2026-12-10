@@ -74,10 +74,7 @@ class TransactionTile extends StatelessWidget {
                     meta ?? '${item.category.name} · $when',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ],
               ),

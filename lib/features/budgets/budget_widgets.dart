@@ -23,7 +23,7 @@ class BudgetIconBox extends StatelessWidget {
 
   factory BudgetIconBox.of(CategoryRow? c, {double size = 40}) => BudgetIconBox(
     icon: c == null ? LucideIcons.wallet : iconFor(c.icon),
-    color: c == null ? AppColors.accent : Color(c.color),
+    color: c == null ? AppColors.accent : userColor(c.color),
     size: size,
   );
 
@@ -120,7 +120,7 @@ class CircleIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? AppColors.accent : AppColors.surface,
+      color: filled ? AppColors.accentFill : AppColors.surface,
       shape: const CircleBorder(),
       child: IconButton(
         tooltip: tooltip,

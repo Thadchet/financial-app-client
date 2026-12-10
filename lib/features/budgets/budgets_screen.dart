@@ -117,7 +117,7 @@ class _Header extends StatelessWidget {
               ),
               Text(
                 '${cycleRangeTh(cycle)} · ${tr.daysLeft(cycle.daysLeft(today))}',
-                style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
           ),
@@ -146,7 +146,7 @@ class _Empty extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const BudgetIconBox(
+          BudgetIconBox(
             icon: LucideIcons.target,
             color: AppColors.accent,
             size: 56,
@@ -169,7 +169,7 @@ class _Empty extends StatelessWidget {
             child: FilledButton(
               onPressed: () => showBudgetEditor(context),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accent,
+                backgroundColor: AppColors.accentFill,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
                   fontFamily: appFontFamily,
@@ -203,7 +203,7 @@ class _Summary extends StatelessWidget {
     );
     final over = p.level == BudgetLevel.over;
     final total = overview.total;
-    const small = TextStyle(fontSize: 13, color: AppColors.muted);
+    final small = TextStyle(fontSize: 13, color: AppColors.muted);
 
     return Material(
       color: AppColors.surface,
@@ -246,7 +246,7 @@ class _Summary extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Flexible(
+                  Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.bottomRight,
@@ -283,7 +283,7 @@ class _Summary extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   tr.aheadOfPace((p.elapsed * 100).round()),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppColors.warn,
@@ -332,10 +332,7 @@ class _Stat extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 11, color: AppColors.muted)),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -534,10 +531,7 @@ class _LineRow extends StatelessWidget {
                     ),
                     Text(
                       '/ ${_baht(line.amount)}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -567,18 +561,14 @@ class _Unbudgeted extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            LucideIcons.circleDashed,
-            size: 18,
-            color: AppColors.muted,
-          ),
+          Icon(LucideIcons.circleDashed, size: 18, color: AppColors.muted),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               spent.value > 0
                   ? tr.unbudgetedSpent(_baht(spent))
                   : tr.noCategoryBudgets,
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
           TextButton(

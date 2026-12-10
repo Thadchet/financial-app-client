@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'tokens.dart';
+
 /// Maps Lucide icon names stored in the DB (categories, accounts) to glyphs.
 /// Add an entry here when a new icon becomes selectable.
 const _byName = <String, IconData>{
@@ -79,6 +81,23 @@ const categoryColorChoices = [
   0xFF14171C,
 ];
 
-/// Pale background behind an icon drawn in [color] (design's "Icon Box").
-Color softOf(Color color) =>
-    Color.alphaBlend(color.withValues(alpha: 0.1), const Color(0xFFFFFFFF));
+/// A category or account color as shown on screen. Users pick colors for a
+/// white background, so in dark mode dark ones are lightened, keeping their
+/// hue, until they read on the card.
+Color userColor(int argb) {
+  final color = Color(argb);
+  if (!AppColors.isDark) return color;
+  final card = AppColors.surface.computeLuminance() + 0.05;
+  var hsl = HSLColor.fromColor(color);
+  while ((hsl.toColor().computeLuminance() + 0.05) / card < 4.5 &&
+      hsl.lightness < 1) {
+    hsl = hsl.withLightness((hsl.lightness + 0.02).clamp(0.0, 1.0));
+  }
+  return hsl.toColor();
+}
+
+/// Soft background behind an icon drawn in [color] (design's "Icon Box").
+Color softOf(Color color) => Color.alphaBlend(
+  color.withValues(alpha: AppColors.isDark ? 0.16 : 0.1),
+  AppColors.surface,
+);

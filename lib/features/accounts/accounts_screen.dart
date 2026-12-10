@@ -189,7 +189,7 @@ class _AccountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = item.account;
-    final color = Color(a.color);
+    final color = userColor(a.color);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -223,10 +223,7 @@ class _AccountRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${accountTypeLabel(a.type)} · ${accountBalanceLabel(item)}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -235,12 +232,12 @@ class _AccountRow extends StatelessWidget {
               index: index,
               child: Semantics(
                 label: tr.dragToReorder(a.name),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(
                     LucideIcons.gripVertical,
                     size: 18,
-                    color: Color(0xFFB6BBC4),
+                    color: AppColors.chevron,
                   ),
                 ),
               ),

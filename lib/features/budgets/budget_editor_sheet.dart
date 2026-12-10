@@ -160,7 +160,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
         ref.watch(categoriesByKindProvider(EntryKind.expense)).value ??
         const <CategoryRow>[];
     final category = categories.where((c) => c.id == _categoryId).firstOrNull;
-    const label = TextStyle(
+    final label = TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w500,
       color: AppColors.muted,
@@ -204,7 +204,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         '฿',
                         style: TextStyle(fontSize: 26, color: AppColors.muted),
                       ),
@@ -228,14 +228,14 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
                               if (_error != null) setState(() => _error = null);
                             },
                             onSubmitted: (_) => _save(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 40,
                               fontWeight: FontWeight.w600,
                               color: AppColors.ink,
                             ),
                             decoration: InputDecoration(
                               hintText: '0',
-                              hintStyle: const TextStyle(color: AppColors.line),
+                              hintStyle: TextStyle(color: AppColors.line),
                               border: InputBorder.none,
                             ),
                           ),
@@ -248,7 +248,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
                         e,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.expense,
                         ),
@@ -269,7 +269,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
             Text(
               tr.budgetResetsHelp,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -277,7 +277,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
               child: FilledButton(
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
+                  backgroundColor: AppColors.accentFill,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
                     fontFamily: appFontFamily,
@@ -325,7 +325,9 @@ class _TargetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = category == null ? AppColors.accent : Color(category!.color);
+    final color = category == null
+        ? AppColors.accent
+        : userColor(category!.color);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
@@ -361,20 +363,13 @@ class _TargetTile extends StatelessWidget {
                           : onTap == null
                           ? tr.categoryBudget
                           : tr.orPickTotal,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ],
                 ),
               ),
               if (onTap != null)
-                const Icon(
-                  LucideIcons.chevronDown,
-                  size: 18,
-                  color: AppColors.muted,
-                ),
+                Icon(LucideIcons.chevronDown, size: 18, color: AppColors.muted),
             ],
           ),
         ),
@@ -393,7 +388,7 @@ class _TargetList extends StatelessWidget {
     Widget row(CategoryRow? c) => ListTile(
       leading: BudgetIconBox(
         icon: c == null ? LucideIcons.wallet : iconFor(c.icon),
-        color: c == null ? AppColors.accent : Color(c.color),
+        color: c == null ? AppColors.accent : userColor(c.color),
       ),
       title: Text(c == null ? tr.totalMonthBudget : c.name),
       onTap: () => Navigator.of(context).pop(_Target(c?.id)),
@@ -440,7 +435,7 @@ class _Suggestion extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Text(
             tr.avgSuggestion(formatThb(average, compact: true)),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.accent,

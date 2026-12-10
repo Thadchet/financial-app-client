@@ -4,6 +4,8 @@
 // language setting and rebuilds the whole tree when it changes, so widgets
 // don't need to listen for it. Defaults to Thai.
 
+import 'package:flutter/material.dart' show ThemeMode;
+
 import '../features/reports/report_period.dart';
 
 enum AppLanguage {
@@ -43,6 +45,14 @@ class S {
   String get languageThai => 'ไทย';
   String get languageEnglish => 'English';
   String get languageName => _t('ไทย', 'English');
+
+  // ── Theme setting ──
+  String get themeLabel => _t('ธีม', 'Theme');
+  String themeName(ThemeMode m) => switch (m) {
+    ThemeMode.system => _t('ตามเครื่อง', 'System'),
+    ThemeMode.light => _t('สว่าง', 'Light'),
+    ThemeMode.dark => _t('มืด', 'Dark'),
+  };
 
   String get comingNextVersion => _t(
     'ฟีเจอร์นี้จะมาในเวอร์ชันถัดไป',

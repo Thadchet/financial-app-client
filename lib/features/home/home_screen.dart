@@ -80,7 +80,7 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 greeting,
-                style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                style: TextStyle(fontSize: 15, color: AppColors.muted),
               ),
               const SizedBox(height: 2),
               Text(
@@ -98,7 +98,7 @@ class _Header extends StatelessWidget {
           shape: const CircleBorder(),
           child: IconButton(
             tooltip: tr.notifications,
-            icon: const Icon(LucideIcons.bell, size: 20, color: AppColors.ink),
+            icon: Icon(LucideIcons.bell, size: 20, color: AppColors.ink),
             onPressed: () =>
                 ScaffoldMessenger.of(context)
                     .showSnackBar(SnackBar(content: Text(tr.comingSoon))),
@@ -121,7 +121,7 @@ class _BalanceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: AppColors.accentFill,
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
@@ -193,7 +193,7 @@ class _InOut extends StatelessWidget {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: AppColors.accent),
+            child: Icon(icon, size: 16, color: AppColors.accentFill),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -264,7 +264,7 @@ class _SpendingHint extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               tr.daysLeft(daysLeft),
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ],
         ),

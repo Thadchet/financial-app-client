@@ -106,7 +106,7 @@ class _PrivacyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5);
+    final style = TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5);
     return Column(
       children: [
         Text(tr.byUsingYouAccept, style: style),
@@ -149,7 +149,7 @@ class _Hero extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.accent,
+              color: AppColors.accentFill,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(
@@ -196,10 +196,7 @@ class _Hero extends StatelessWidget {
                   Expanded(
                     child: Text(
                       text,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: AppColors.ink,
-                      ),
+                      style: TextStyle(fontSize: 15, color: AppColors.ink),
                     ),
                   ),
                 ],

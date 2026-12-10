@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,37 +11,60 @@ import 'sync/sync_controller.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 
-class WalletApp extends ConsumerWidget {
+class WalletApp extends ConsumerStatefulWidget {
   const WalletApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WalletApp> createState() => _WalletAppState();
+}
+
+class _WalletAppState extends ConsumerState<WalletApp> {
+  (AppLanguage, Brightness)? _applied;
+
+  @override
+  Widget build(BuildContext context) {
     // Keeps background sync running for signed-in Google users.
     ref.listen(syncControllerProvider, (_, _) {});
-    // Strings are read from S.current rather than inherited, so rebuild
-    // every widget once the language changes.
-    ref.listen(languageProvider, (prev, next) {
-      final was = prev?.value;
-      if (was == null || next.value == null || was == next.value) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
-    });
+    final onboarding = ref.watch(onboardingStageProvider);
+    final language = ref.watch(languageProvider).value;
+    final themeMode = ref.watch(themeModeProvider).value;
+    final brightness = switch (themeMode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system || null => MediaQuery.platformBrightnessOf(context),
+    };
+    AppColors.current = AppPalette.of(brightness);
     // Hold a plain background until we know whether this is a first launch,
     // so the home screen never flashes before the welcome screen.
-    final language = ref.watch(languageProvider).value;
-    if (ref.watch(onboardingStageProvider) == null || language == null) {
-      return const ColoredBox(color: AppColors.bg);
+    if (onboarding == null || language == null || themeMode == null) {
+      return ColoredBox(color: AppColors.bg);
     }
     S.current = S.of(language);
+    // Strings and colors are read from globals rather than inherited, so
+    // rebuild every widget once either changes.
+    final applied = (language, brightness);
+    if (_applied != null && _applied != applied) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
+    }
+    _applied = applied;
     return MaterialApp.router(
       title: 'Money Crisis',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      // Our colors switch at once; don't let Material's fade behind them.
+      themeAnimationDuration: Duration.zero,
       locale: language == AppLanguage.th
           ? const Locale('th', 'TH')
           : const Locale('en'),
       supportedLocales: const [Locale('th', 'TH'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppColors.isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
     );
   }
 }

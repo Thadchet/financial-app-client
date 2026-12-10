@@ -115,7 +115,7 @@ class _AccountPickerSheet extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: AppColors.muted,
@@ -180,7 +180,7 @@ class _AccountTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(item.account.color);
+    final color = userColor(item.account.color);
     return Semantics(
       selected: selected,
       child: Material(
@@ -188,7 +188,7 @@ class _AccountTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: selected
-              ? const BorderSide(color: AppColors.accent)
+              ? BorderSide(color: AppColors.accent)
               : BorderSide.none,
         ),
         child: InkWell(
@@ -225,16 +225,13 @@ class _AccountTile extends StatelessWidget {
                       ),
                       Text(
                         accountBalanceLabel(item),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.muted,
-                        ),
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
                   ),
                 ),
                 if (selected)
-                  const Icon(
+                  Icon(
                     LucideIcons.circleCheck,
                     size: 20,
                     color: AppColors.accent,

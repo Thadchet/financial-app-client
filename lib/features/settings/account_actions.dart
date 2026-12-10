@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
@@ -27,6 +28,9 @@ class AccountActions {
 
   Future<void> setLanguage(AppLanguage language) =>
       _db.writeKv(KvKeys.language, language.code);
+
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _db.writeKv(KvKeys.themeMode, mode.name);
 
   /// Sign out of Google. Pushes what it can first, then clears the local
   /// cache as the design specifies (signing in again pulls it back) and

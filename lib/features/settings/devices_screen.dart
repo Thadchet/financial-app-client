@@ -137,7 +137,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: tr.back,
-                      icon: const Icon(
+                      icon: Icon(
                         LucideIcons.chevronLeft,
                         size: 20,
                         color: AppColors.ink,
@@ -160,7 +160,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               ),
               const SizedBox(height: 24),
               if (devices == null && !_failed)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 48),
                   child: Center(
                     child: CircularProgressIndicator(color: AppColors.accent),
@@ -182,11 +182,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                     children: [
                       for (var i = 0; i < devices.length; i++) ...[
                         if (i > 0)
-                          const Divider(
-                            height: 1,
-                            indent: 52,
-                            color: AppColors.line,
-                          ),
+                          Divider(height: 1, indent: 52, color: AppColors.line),
                         _DeviceRow(
                           device: devices[i],
                           current: devices[i].id == _thisId,
@@ -330,7 +326,7 @@ class _LoadError extends StatelessWidget {
       padding: const EdgeInsets.only(top: 48),
       child: Column(
         children: [
-          const Icon(LucideIcons.cloudOff, size: 32, color: AppColors.muted),
+          Icon(LucideIcons.cloudOff, size: 32, color: AppColors.muted),
           const SizedBox(height: 12),
           Text(
             tr.devicesLoadFailed,

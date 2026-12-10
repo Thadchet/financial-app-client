@@ -72,7 +72,7 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.accent,
+      color: AppColors.accentFill,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),

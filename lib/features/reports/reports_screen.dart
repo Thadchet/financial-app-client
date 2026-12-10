@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/clock.dart';
 import '../../core/money.dart';
+import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import '../transactions/transaction_repository.dart';
 import 'insight.dart';
@@ -120,11 +121,7 @@ class _Header extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(
-                    LucideIcons.chevronDown,
-                    size: 16,
-                    color: AppColors.ink,
-                  ),
+                  Icon(LucideIcons.chevronDown, size: 16, color: AppColors.ink),
                 ],
               ),
             ),
@@ -170,7 +167,7 @@ Future<ReportPeriod?> _showPeriodPicker(
               ),
               title: Text(p.label),
               trailing: p == selected
-                  ? const Icon(
+                  ? Icon(
                       LucideIcons.circleCheck,
                       color: AppColors.accent,
                       size: 20,
@@ -219,7 +216,7 @@ class _KindToggle extends StatelessWidget {
                     height: 36,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: k == kind ? AppColors.surface : Colors.transparent,
+                      color: k == kind ? AppColors.thumb : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -267,7 +264,7 @@ class _Summary extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
@@ -376,7 +373,7 @@ class _Breakdown extends StatelessWidget {
                                 for (final s in slices)
                                   PieChartSectionData(
                                     value: s.total.value.toDouble(),
-                                    color: Color(s.color),
+                                    color: userColor(s.color),
                                     radius: ring,
                                     showTitle: false,
                                   ),
@@ -450,7 +447,7 @@ class _LegendRow extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: Color(slice.color),
+            color: userColor(slice.color),
             shape: BoxShape.circle,
           ),
         ),
@@ -465,7 +462,7 @@ class _LegendRow extends StatelessWidget {
         ),
         Text(
           '$percent%',
-          style: const TextStyle(fontSize: 14, color: AppColors.muted),
+          style: TextStyle(fontSize: 14, color: AppColors.muted),
         ),
       ],
     );
@@ -597,7 +594,7 @@ class _Key extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 4),
-      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text(label, style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ],
   );
 }
@@ -617,13 +614,13 @@ class _Insight extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(LucideIcons.sparkles, size: 20, color: AppColors.accent),
+          Icon(LucideIcons.sparkles, size: 20, color: AppColors.accent),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
               key: const Key('insight'),
-              style: const TextStyle(fontSize: 14, color: AppColors.accent),
+              style: TextStyle(fontSize: 14, color: AppColors.accent),
             ),
           ),
         ],

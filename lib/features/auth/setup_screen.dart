@@ -136,10 +136,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         controller: _name,
                         maxLength: maxDisplayName,
                         textInputAction: TextInputAction.done,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: AppColors.ink,
-                        ),
+                        style: TextStyle(fontSize: 15, color: AppColors.ink),
                         decoration: _inputDecoration(hint: tr.nameHint),
                       ),
                     ),
@@ -185,7 +182,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                 ),
                               ),
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.accent,
+                          backgroundColor: AppColors.accentFill,
                           shape: const StadiumBorder(),
                           textStyle: const TextStyle(
                             fontFamily: appFontFamily,
@@ -227,11 +224,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 InputDecoration _inputDecoration({String? hint}) {
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.line),
+    borderSide: BorderSide(color: AppColors.line),
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(fontSize: 15, color: AppColors.muted),
+    hintStyle: TextStyle(fontSize: 15, color: AppColors.muted),
     counterText: '',
     filled: true,
     fillColor: AppColors.surface,
@@ -240,7 +237,7 @@ InputDecoration _inputDecoration({String? hint}) {
     border: border,
     enabledBorder: border,
     focusedBorder: border.copyWith(
-      borderSide: const BorderSide(color: AppColors.accent),
+      borderSide: BorderSide(color: AppColors.accent),
     ),
   );
 }
@@ -256,8 +253,8 @@ class _Avatar extends StatelessWidget {
       width: 64,
       height: 64,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.accent,
+      decoration: BoxDecoration(
+        color: AppColors.accentFill,
         shape: BoxShape.circle,
       ),
       child: name.isEmpty
@@ -285,10 +282,7 @@ class _Labeled extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 14, color: AppColors.muted),
-        ),
+        Text(label, style: TextStyle(fontSize: 14, color: AppColors.muted)),
         const SizedBox(height: 6),
         child,
       ],
@@ -308,7 +302,7 @@ class _SelectField extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       child: InkWell(
         onTap: onTap,
@@ -324,14 +318,10 @@ class _SelectField extends StatelessWidget {
                 Expanded(
                   child: Text(
                     text,
-                    style: const TextStyle(fontSize: 15, color: AppColors.ink),
+                    style: TextStyle(fontSize: 15, color: AppColors.ink),
                   ),
                 ),
-                const Icon(
-                  LucideIcons.chevronDown,
-                  size: 18,
-                  color: AppColors.muted,
-                ),
+                Icon(LucideIcons.chevronDown, size: 18, color: AppColors.muted),
               ],
             ),
           ),
@@ -363,11 +353,7 @@ class _MergeCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            LucideIcons.cloudUpload,
-            size: 20,
-            color: AppColors.accent,
-          ),
+          Icon(LucideIcons.cloudUpload, size: 20, color: AppColors.accent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -375,7 +361,7 @@ class _MergeCard extends StatelessWidget {
               children: [
                 Text(
                   tr.foundOnDevice(count),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.accent,
@@ -384,7 +370,7 @@ class _MergeCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   value ? tr.guestDataMoves : tr.guestDataStays,
-                  style: const TextStyle(fontSize: 14, color: AppColors.accent),
+                  style: TextStyle(fontSize: 14, color: AppColors.accent),
                 ),
               ],
             ),
@@ -394,7 +380,7 @@ class _MergeCard extends StatelessWidget {
             key: const Key('setup-merge'),
             value: value,
             onChanged: onChanged,
-            activeTrackColor: AppColors.accent,
+            activeTrackColor: AppColors.accentFill,
             activeThumbColor: Colors.white,
           ),
         ],

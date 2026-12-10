@@ -16,8 +16,6 @@ import 'settings_sheets.dart';
 import '../../ui/theme.dart';
 import '../../l10n/strings.dart';
 
-const _chevron = Color(0xFFB6BBC4);
-
 /// Design frame: 05 บัญชีของฉัน (A4), the fourth tab.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -26,6 +24,7 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final signedIn = ref.watch(signInModeProvider).value?.hasAccount ?? false;
     final cycleDay = ref.watch(cycleStartDayProvider).value;
+    final themeMode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
     final bottomInset = MediaQuery.paddingOf(context).bottom + 96;
 
     void toast(String message) => ScaffoldMessenger.of(context)
@@ -110,6 +109,23 @@ class MoreScreen extends ConsumerWidget {
                       await ref
                           .read(accountActionsProvider)
                           .setLanguage(picked);
+                    }
+                  },
+                ),
+                _Row(
+                  key: const Key('account-theme'),
+                  icon: LucideIcons.sunMoon,
+                  label: tr.themeLabel,
+                  value: tr.themeName(themeMode),
+                  onTap: () async {
+                    final picked = await showThemeSheet(
+                      context,
+                      selected: themeMode,
+                    );
+                    if (picked != null && picked != themeMode) {
+                      await ref
+                          .read(accountActionsProvider)
+                          .setThemeMode(picked);
                     }
                   },
                 ),
@@ -287,8 +303,8 @@ class _ProfileCard extends ConsumerWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.accent,
+                decoration: BoxDecoration(
+                  color: AppColors.accentFill,
                   shape: BoxShape.circle,
                 ),
                 child: name == null
@@ -327,10 +343,7 @@ class _ProfileCard extends ConsumerWidget {
                         email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.muted,
-                        ),
+                        style: TextStyle(fontSize: 14, color: AppColors.muted),
                       ),
                     ],
                     const SizedBox(height: 6),
@@ -347,11 +360,7 @@ class _ProfileCard extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (mode == SignInMode.apple)
-                            const Icon(
-                              Icons.apple,
-                              size: 13,
-                              color: AppColors.ink,
-                            )
+                            Icon(Icons.apple, size: 13, color: AppColors.ink)
                           else if (signedIn)
                             const Text(
                               'G',
@@ -362,7 +371,7 @@ class _ProfileCard extends ConsumerWidget {
                               ),
                             )
                           else
-                            const Icon(
+                            Icon(
                               LucideIcons.hardDrive,
                               size: 11,
                               color: AppColors.muted,
@@ -376,7 +385,7 @@ class _ProfileCard extends ConsumerWidget {
                                 _ => tr.guestMode,
                               },
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.muted,
                               ),
@@ -388,11 +397,7 @@ class _ProfileCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Icon(
-                LucideIcons.chevronRight,
-                size: 20,
-                color: AppColors.muted,
-              ),
+              Icon(LucideIcons.chevronRight, size: 20, color: AppColors.muted),
             ],
           ),
         ),
@@ -451,7 +456,7 @@ class _SyncCard extends ConsumerWidget {
             child: Text(
               text,
               key: const Key('account-sync'),
-              style: const TextStyle(fontSize: 14, color: AppColors.accent),
+              style: TextStyle(fontSize: 14, color: AppColors.accent),
             ),
           ),
           TextButton(
@@ -523,7 +528,7 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              style: TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ),
           Material(
@@ -534,7 +539,7 @@ class _Section extends StatelessWidget {
               children: [
                 for (var i = 0; i < rows.length; i++) ...[
                   if (i > 0)
-                    const Divider(height: 1, indent: 50, color: AppColors.line),
+                    Divider(height: 1, indent: 50, color: AppColors.line),
                   rows[i],
                 ],
               ],
@@ -553,19 +558,20 @@ class _Row extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.value,
-    this.color = AppColors.ink,
+    this.color,
     this.chevron = true,
   });
 
   final IconData icon;
   final String label;
   final String? value;
-  final Color color;
+  final Color? color;
   final bool chevron;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.ink;
     return InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -585,11 +591,15 @@ class _Row extends StatelessWidget {
               if (value != null)
                 Text(
                   value!,
-                  style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                  style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
               if (chevron) ...[
                 const SizedBox(width: 6),
-                const Icon(LucideIcons.chevronRight, size: 18, color: _chevron),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: AppColors.chevron,
+                ),
               ],
             ],
           ),
@@ -621,7 +631,7 @@ class _NameSheetState extends State<_NameSheet> {
   Widget build(BuildContext context) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.line),
+      borderSide: BorderSide(color: AppColors.line),
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -655,7 +665,7 @@ class _NameSheetState extends State<_NameSheet> {
                 border: border,
                 enabledBorder: border,
                 focusedBorder: border.copyWith(
-                  borderSide: const BorderSide(color: AppColors.accent),
+                  borderSide: BorderSide(color: AppColors.accent),
                 ),
               ),
             ),
@@ -665,7 +675,7 @@ class _NameSheetState extends State<_NameSheet> {
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(_name.text),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
+                  backgroundColor: AppColors.accentFill,
                   shape: const StadiumBorder(),
                 ),
                 child: Text(tr.save),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
@@ -34,4 +35,12 @@ final languageProvider = StreamProvider<AppLanguage>((ref) {
       .watch(databaseProvider)
       .watchKv(KvKeys.language)
       .map(AppLanguage.fromCode);
+});
+
+/// Light, dark, or (until the user picks one) whatever the phone uses.
+final themeModeProvider = StreamProvider<ThemeMode>((ref) {
+  return ref
+      .watch(databaseProvider)
+      .watchKv(KvKeys.themeMode)
+      .map((v) => ThemeMode.values.asNameMap()[v] ?? ThemeMode.system);
 });

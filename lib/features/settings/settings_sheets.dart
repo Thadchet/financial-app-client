@@ -40,10 +40,7 @@ Future<void> showCurrencySheet(BuildContext context) =>
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(tr.thbName),
-                trailing: const Icon(
-                  LucideIcons.check,
-                  color: AppColors.accent,
-                ),
+                trailing: Icon(LucideIcons.check, color: AppColors.accent),
                 onTap: () => Navigator.of(context).pop(),
               ),
               Text(
@@ -86,9 +83,50 @@ Future<AppLanguage?> showLanguageSheet(
               contentPadding: EdgeInsets.zero,
               title: Text(name),
               trailing: lang == selected
-                  ? const Icon(LucideIcons.check, color: AppColors.accent)
+                  ? Icon(LucideIcons.check, color: AppColors.accent)
                   : null,
               onTap: () => Navigator.of(context).pop(lang),
+            ),
+        ],
+      ),
+    ),
+  ),
+);
+
+Future<ThemeMode?> showThemeSheet(
+  BuildContext context, {
+  required ThemeMode selected,
+}) => showModalBottomSheet<ThemeMode>(
+  context: context,
+  useRootNavigator: true,
+  backgroundColor: AppColors.surface,
+  showDragHandle: true,
+  builder: (context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr.themeLabel,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          for (final (mode, icon) in const [
+            (ThemeMode.system, LucideIcons.smartphone),
+            (ThemeMode.light, LucideIcons.sun),
+            (ThemeMode.dark, LucideIcons.moon),
+          ])
+            ListTile(
+              key: Key('theme-${mode.name}'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(icon, size: 20, color: AppColors.ink),
+              title: Text(tr.themeName(mode)),
+              trailing: mode == selected
+                  ? Icon(LucideIcons.check, color: AppColors.accent)
+                  : null,
+              onTap: () => Navigator.of(context).pop(mode),
             ),
         ],
       ),
@@ -129,7 +167,7 @@ class _CycleDaySheet extends StatelessWidget {
               children: [
                 for (var d = minCycleStartDay; d <= maxCycleStartDay; d++)
                   Material(
-                    color: d == selected ? AppColors.accent : AppColors.bg,
+                    color: d == selected ? AppColors.accentFill : AppColors.bg,
                     shape: const CircleBorder(),
                     child: InkWell(
                       key: Key('cycle-day-$d'),

@@ -282,19 +282,12 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(fontSize: 14, color: AppColors.muted);
+    final muted = TextStyle(fontSize: 14, color: AppColors.muted);
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            tr.txCount(count),
-            style: muted,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        Text(tr.txCount(count), style: muted),
         const SizedBox(width: 12),
         Expanded(
-          flex: 3,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
@@ -305,7 +298,7 @@ class _Totals extends StatelessWidget {
                   Text(
                     tr.inAmount(formatThb(income!, compact: true)),
                     key: const Key('list-income'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppColors.accent,
                       fontWeight: FontWeight.w500,
@@ -317,7 +310,7 @@ class _Totals extends StatelessWidget {
                   Text(
                     tr.outAmount(formatThb(expense!, compact: true)),
                     key: const Key('list-expense'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppColors.expense,
                       fontWeight: FontWeight.w500,
@@ -364,7 +357,7 @@ class _DaySection extends StatelessWidget {
                     Satang(net.value.abs()),
                     isExpense: net.isNegative,
                   ),
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ],
             ),

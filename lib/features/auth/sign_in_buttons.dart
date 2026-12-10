@@ -18,15 +18,19 @@ class AppleSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Apple's guidelines: black button on light, white on dark.
+    final (bg, fg) = AppColors.isDark
+        ? (Colors.white, Colors.black)
+        : (Colors.black, Colors.white);
     return SizedBox(
       height: 54,
       child: FilledButton(
         onPressed: busy ? null : onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: Colors.black,
-          disabledBackgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white,
+          backgroundColor: bg,
+          disabledBackgroundColor: bg,
+          foregroundColor: fg,
+          disabledForegroundColor: fg,
           shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontFamily: appFontFamily,
@@ -69,7 +73,7 @@ class GoogleSignInButton extends StatelessWidget {
           backgroundColor: AppColors.surface,
           disabledBackgroundColor: AppColors.surface,
           foregroundColor: AppColors.ink,
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.line),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontFamily: appFontFamily,

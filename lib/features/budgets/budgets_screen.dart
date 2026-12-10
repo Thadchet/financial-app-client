@@ -13,6 +13,8 @@ import 'budget_editor_sheet.dart';
 import 'budget_progress.dart';
 import 'budget_repository.dart';
 import 'budget_widgets.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// "1–31 ธ.ค. 2569" or "25 พ.ย. – 24 ธ.ค. 2569".
 String cycleRangeTh(Cycle c) {
@@ -76,11 +78,11 @@ class BudgetsScreen extends ConsumerWidget {
           color: over ? AppColors.expense : AppColors.warnInk,
           background: over ? AppColors.expenseSoft : AppColors.warnSoft,
           title: over
-              ? '$nameเกินงบแล้ว ${_bahtAbs(p.available)}'
-              : '$nameใช้ไปแล้ว ${(p.ratio * 100).floor()}%',
+              ? tr.alertOver(name, _bahtAbs(p.available))
+              : tr.alertNear(name, (p.ratio * 100).floor()),
           body: over
-              ? 'ปรับวงเงิน หรือลดการใช้ในหมวดนี้'
-              : 'เหลือ ${_baht(p.available)} อีก ${p.daysLeft} วัน',
+              ? tr.alertOverBody
+              : tr.leftForDays(_baht(p.available), p.daysLeft),
           onAdjust: () => showBudgetEditor(context, existing: l),
         ),
       ];
@@ -101,7 +103,7 @@ class _Header extends StatelessWidget {
       children: [
         CircleIconButton(
           icon: LucideIcons.chevronLeft,
-          tooltip: 'กลับ',
+          tooltip: tr.back,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         const SizedBox(width: 12),
@@ -109,12 +111,12 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'งบประมาณ',
+              Text(
+                tr.budgets,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
               ),
               Text(
-                '${cycleRangeTh(cycle)} · เหลือ ${cycle.daysLeft(today)} วัน',
+                '${cycleRangeTh(cycle)} · ${tr.daysLeft(cycle.daysLeft(today))}',
                 style: const TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
@@ -122,7 +124,7 @@ class _Header extends StatelessWidget {
         ),
         CircleIconButton(
           icon: LucideIcons.plus,
-          tooltip: 'ตั้งงบ',
+          tooltip: tr.setBudget,
           filled: true,
           onPressed: () => showBudgetEditor(context),
         ),
@@ -150,14 +152,13 @@ class _Empty extends StatelessWidget {
             size: 56,
           ),
           const SizedBox(height: 16),
-          const Text(
-            'ยังไม่ได้ตั้งงบ',
+          Text(
+            tr.noBudgetsYet,
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'ตั้งวงเงินต่อเดือนให้แต่ละหมวด หรืองบรวมทั้งเดือน\n'
-            'แอปจะนับจากรายจ่ายที่จดอยู่แล้วให้อัตโนมัติ',
+          Text(
+            tr.noBudgetsBody,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.5),
           ),
@@ -171,11 +172,12 @@ class _Empty extends StatelessWidget {
                 backgroundColor: AppColors.accent,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
+                  fontFamily: appFontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: const Text('ตั้งงบแรก'),
+              child: Text(tr.setFirstBudget),
             ),
           ),
         ],
@@ -224,7 +226,10 @@ class _Summary extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(over ? 'เกินงบแล้ว' : 'ใช้ได้อีก', style: small),
+                        Text(
+                          over ? tr.overBudget : tr.canStillSpend,
+                          style: small,
+                        ),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
@@ -250,12 +255,12 @@ class _Summary extends StatelessWidget {
                         children: [
                           Text(
                             total == null
-                                ? 'รวมงบทุกหมวด ${_baht(h.amount)}'
-                                : 'จากงบ ${_baht(h.amount)}',
+                                ? tr.sumOfBudgets(_baht(h.amount))
+                                : tr.ofBudget(_baht(h.amount)),
                             style: small,
                           ),
                           Text(
-                            'ใช้ไป ${(p.ratio * 100).round()}%',
+                            tr.usedPct((p.ratio * 100).round()),
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -277,7 +282,7 @@ class _Summary extends StatelessWidget {
               if (p.aheadOfPace) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'ใช้เร็วกว่าแผน — ตอนนี้ควรใช้ไม่เกิน ${(p.elapsed * 100).round()}%',
+                  tr.aheadOfPace((p.elapsed * 100).round()),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -288,15 +293,15 @@ class _Summary extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  _Stat(label: 'ใช้ได้ต่อวัน', value: _baht(p.dailySafe)),
+                  _Stat(label: tr.perDay, value: _baht(p.dailySafe)),
                   _Stat(
-                    label: 'คาดปลายเดือน',
+                    label: tr.monthEndForecast,
                     value: _baht(p.forecast),
                     color: p.forecast.value > h.amount.value
                         ? AppColors.expense
                         : null,
                   ),
-                  _Stat(label: 'ใช้ไปแล้ว', value: _baht(h.spent)),
+                  _Stat(label: tr.spentSoFar, value: _baht(h.spent)),
                 ],
               ),
             ],
@@ -396,8 +401,8 @@ class _Alert extends StatelessWidget {
           TextButton(
             onPressed: onAdjust,
             style: TextButton.styleFrom(foregroundColor: color),
-            child: const Text(
-              'ปรับ',
+            child: Text(
+              tr.adjust,
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -420,19 +425,19 @@ class _CategoryList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
               child: Text(
-                'งบตามหมวดหมู่',
+                tr.budgetsByCategory,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
             ),
             SizedBox(width: 8),
             Text(
-              'เรียงตาม % ใช้',
+              tr.sortedByUsed,
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ],
@@ -507,8 +512,8 @@ class _LineRow extends StatelessWidget {
                       ),
                       Text(
                         over
-                            ? 'เกิน ${_bahtAbs(p.available)}'
-                            : 'เหลือ ${_baht(p.available)}',
+                            ? tr.overBy(_bahtAbs(p.available))
+                            : tr.amountLeft(_baht(p.available)),
                         style: TextStyle(
                           fontSize: 12,
                           color: over ? AppColors.expense : AppColors.muted,
@@ -571,16 +576,16 @@ class _Unbudgeted extends StatelessWidget {
           Expanded(
             child: Text(
               spent.value > 0
-                  ? 'หมวดที่ยังไม่ตั้งงบ ใช้ไป ${_baht(spent)}'
-                  : 'ยังไม่มีงบรายหมวด',
+                  ? tr.unbudgetedSpent(_baht(spent))
+                  : tr.noCategoryBudgets,
               style: const TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
           TextButton(
             onPressed: () => showBudgetEditor(context),
             style: TextButton.styleFrom(foregroundColor: AppColors.accent),
-            child: const Text(
-              'ตั้งงบ',
+            child: Text(
+              tr.setBudget,
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../ui/tokens.dart';
 import 'router.dart';
+import '../l10n/strings.dart';
 
 /// Bottom tab bar from the design: 4 tabs + a raised center "add" button.
 class AppShell extends StatelessWidget {
@@ -11,11 +12,11 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  static const _tabs = [
-    (LucideIcons.house, 'หน้าหลัก'),
-    (LucideIcons.receiptText, 'รายการ'),
-    (LucideIcons.chartPie, 'รายงาน'),
-    (LucideIcons.layoutGrid, 'เพิ่มเติม'),
+  static List<(IconData, String)> get _tabs => [
+    (LucideIcons.house, tr.tabHome),
+    (LucideIcons.receiptText, tr.tabTransactions),
+    (LucideIcons.chartPie, tr.tabReports),
+    (LucideIcons.layoutGrid, tr.tabMore),
   ];
 
   @override

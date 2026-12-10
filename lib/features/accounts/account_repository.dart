@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/money.dart';
 import '../../db/database.dart';
 import '../../db/providers.dart';
+import '../../l10n/strings.dart';
 
 class AccountWithBalance {
   const AccountWithBalance(this.account, this.balance);
@@ -46,10 +47,10 @@ String accountIconFor(AccountType type) => switch (type) {
 };
 
 String accountTypeLabel(AccountType type) => switch (type) {
-  AccountType.cash => 'เงินสด',
+  AccountType.cash => tr.cash,
   AccountType.ewallet => 'e-Wallet',
-  AccountType.bank => 'บัญชีธนาคาร',
-  AccountType.credit => 'บัตรเครดิต',
+  AccountType.bank => tr.bankAccount,
+  AccountType.credit => tr.creditCard,
 };
 
 /// "฿2,340", or "ยอดค้าง ฿8,450" / "ไม่มียอดค้าง" for a credit card.
@@ -57,8 +58,8 @@ String accountBalanceLabel(AccountWithBalance item) {
   if (item.account.type == AccountType.credit) {
     final owed = Satang(-item.balance.value);
     return owed.value > 0
-        ? 'ยอดค้าง ${formatThb(owed, compact: true)}'
-        : 'ไม่มียอดค้าง';
+        ? tr.owed(formatThb(owed, compact: true))
+        : tr.nothingOwed;
   }
   return formatThb(item.balance, compact: true);
 }

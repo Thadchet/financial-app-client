@@ -11,6 +11,8 @@ import '../categories/category_repository.dart';
 import '../settings/settings_providers.dart';
 import 'budget_repository.dart';
 import 'budget_widgets.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame B2 ตั้งงบประมาณ, as a sheet. Opens on [existing] to edit it,
 /// or blank (optionally on [categoryId]) to add one. Returns the budget id
@@ -120,7 +122,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
   Future<void> _save() async {
     final amount = Satang.tryParse(_amount.text);
     if (amount == null || amount.value <= 0) {
-      setState(() => _error = 'ใส่วงเงินมากกว่า 0');
+      setState(() => _error = tr.enterLimitAboveZero);
       return;
     }
     setState(() => _saving = true);
@@ -142,10 +144,10 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
     if (mounted) Navigator.of(context).pop();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('ลบ${_targetName(line.category)}แล้ว'),
+        content: Text(tr.deletedName(_targetName(line.category))),
         persist: false,
         action: SnackBarAction(
-          label: 'เลิกทำ',
+          label: tr.undo,
           onPressed: () => repo.restore(line.id),
         ),
       ),
@@ -173,12 +175,12 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _isEdit ? 'แก้ไขงบ' : 'ตั้งงบใหม่',
+              _isEdit ? tr.editBudget : tr.newBudget,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 20),
-            const Text('หมวดหมู่', style: label),
+            Text(tr.categories_, style: label),
             const SizedBox(height: 8),
             _TargetTile(
               category: category,
@@ -194,8 +196,8 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
               ),
               child: Column(
                 children: [
-                  const Text(
-                    'วงเงินต่อเดือน',
+                  Text(
+                    tr.monthlyLimit,
                     style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                   Row(
@@ -265,7 +267,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
             ),
             const SizedBox(height: 12),
             Text(
-              'งบเริ่มนับใหม่ทุกรอบเดือน ตามวันเริ่มรอบที่ตั้งไว้',
+              tr.budgetResetsHelp,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
@@ -278,11 +280,12 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
                   backgroundColor: AppColors.accent,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
+                    fontFamily: appFontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: const Text('บันทึกงบประมาณ'),
+                child: Text(tr.saveBudget),
               ),
             ),
             if (_isEdit) ...[
@@ -290,7 +293,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
               TextButton(
                 onPressed: _saving ? null : _delete,
                 style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-                child: const Text('ลบงบนี้'),
+                child: Text(tr.deleteBudget),
               ),
             ],
           ],
@@ -300,7 +303,8 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
   }
 }
 
-String _targetName(CategoryRow? c) => c == null ? 'งบรวม' : 'งบ${c.name}';
+String _targetName(CategoryRow? c) =>
+    c == null ? tr.totalBudget : tr.budgetFor(c.name);
 
 class _Target {
   const _Target(this.categoryId);
@@ -345,7 +349,7 @@ class _TargetTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isTotal ? 'งบรวมทั้งเดือน' : category?.name ?? '—',
+                      isTotal ? tr.totalMonthBudget : category?.name ?? '—',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
@@ -353,10 +357,10 @@ class _TargetTile extends StatelessWidget {
                     ),
                     Text(
                       isTotal
-                          ? 'นับรายจ่ายทุกหมวด'
+                          ? tr.countsAllExpenses
                           : onTap == null
-                          ? 'งบรายหมวด'
-                          : 'หรือเลือก “งบรวมทั้งเดือน”',
+                          ? tr.categoryBudget
+                          : tr.orPickTotal,
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,
@@ -391,7 +395,7 @@ class _TargetList extends StatelessWidget {
         icon: c == null ? LucideIcons.wallet : iconFor(c.icon),
         color: c == null ? AppColors.accent : Color(c.color),
       ),
-      title: Text(c == null ? 'งบรวมทั้งเดือน' : c.name),
+      title: Text(c == null ? tr.totalMonthBudget : c.name),
       onTap: () => Navigator.of(context).pop(_Target(c?.id)),
     );
     return ConstrainedBox(
@@ -402,10 +406,10 @@ class _TargetList extends StatelessWidget {
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(
-              'ตั้งงบให้',
+              tr.setBudgetFor,
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
@@ -435,7 +439,7 @@ class _Suggestion extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Text(
-            'เฉลี่ย 3 เดือนล่าสุด ${formatThb(average, compact: true)} · แตะเพื่อใช้',
+            tr.avgSuggestion(formatThb(average, compact: true)),
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,

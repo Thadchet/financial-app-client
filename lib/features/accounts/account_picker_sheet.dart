@@ -10,6 +10,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets/dashed_border.dart';
 import 'account_editor_sheet.dart';
 import 'account_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: 02b เลือกบัญชี/กระเป๋าเงิน (overlay on 02 เพิ่มรายการ).
 /// Returns the picked account id, or null if dismissed.
@@ -31,10 +32,10 @@ Future<String?> showAccountPicker(
   );
 }
 
-const _groups = [
-  ('เงินสด & กระเป๋าเงิน', {AccountType.cash, AccountType.ewallet}),
-  ('บัญชีธนาคาร', {AccountType.bank}),
-  ('บัตรเครดิต', {AccountType.credit}),
+List<(String, Set<AccountType>)> get _groups => [
+  (tr.cashAndWallets, {AccountType.cash, AccountType.ewallet}),
+  (tr.bankAccount, {AccountType.bank}),
+  (tr.creditCard, {AccountType.credit}),
 ];
 
 class _AccountPickerSheet extends ConsumerWidget {
@@ -87,8 +88,8 @@ class _AccountPickerSheet extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       kind == EntryKind.expense
-                          ? 'จ่ายจากบัญชีไหน'
-                          : 'รับเข้าบัญชีไหน',
+                          ? tr.payFromWhich
+                          : tr.receiveIntoWhich,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -98,8 +99,8 @@ class _AccountPickerSheet extends ConsumerWidget {
                   GestureDetector(
                     key: const Key('accounts-manage'),
                     onTap: () => _manage(context),
-                    child: const Text(
-                      'จัดการ',
+                    child: Text(
+                      tr.manage,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -136,7 +137,7 @@ class _AccountPickerSheet extends ConsumerWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => _add(context),
-                  child: const SizedBox(
+                  child: SizedBox(
                     height: 50,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -145,7 +146,7 @@ class _AccountPickerSheet extends ConsumerWidget {
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'เพิ่มบัญชี / บัตร / e-Wallet',
+                            tr.addAccountCardWallet,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 15,

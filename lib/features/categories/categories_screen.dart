@@ -7,6 +7,7 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'category_editor_sheet.dart';
 import 'category_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: 03 จัดการหมวดหมู่
 class CategoriesScreen extends ConsumerStatefulWidget {
@@ -52,19 +53,19 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               children: [
                 _CircleButton(
                   icon: LucideIcons.chevronLeft,
-                  tooltip: 'กลับ',
+                  tooltip: tr.back,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'หมวดหมู่',
+                    tr.categories,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),
                 _CircleButton(
                   icon: LucideIcons.plus,
-                  tooltip: 'เพิ่มหมวดหมู่',
+                  tooltip: tr.addCategory,
                   onPressed: () => showCategoryEditor(context, kind: _kind),
                 ),
               ],
@@ -80,10 +81,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             ),
             const SizedBox(height: 16),
             if (categories.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 48),
                 child: Text(
-                  'ยังไม่มีหมวดหมู่ — แตะ + เพื่อเพิ่ม',
+                  tr.noCategories,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
@@ -123,8 +124,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 ),
               ),
             const SizedBox(height: 12),
-            const Text(
-              'ลากที่ ⋮⋮ เพื่อเรียงลำดับ ลำดับนี้ใช้ในหน้าเพิ่มรายการ',
+            Text(
+              tr.reorderCategoriesHelp,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
@@ -212,8 +213,8 @@ class _KindToggle extends StatelessWidget {
       ),
       child: Row(
         children: [
-          seg(EntryKind.expense, 'รายจ่าย'),
-          seg(EntryKind.income, 'รายรับ'),
+          seg(EntryKind.expense, tr.expense),
+          seg(EntryKind.income, tr.income),
         ],
       ),
     );
@@ -266,7 +267,7 @@ class _CategoryRow extends StatelessWidget {
             ReorderableDragStartListener(
               index: index,
               child: Semantics(
-                label: 'ลากเพื่อเรียง ${category.name}',
+                label: tr.dragToReorder(category.name),
                 child: const Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(

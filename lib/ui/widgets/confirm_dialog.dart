@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import '../../l10n/strings.dart';
 
 /// Cancel / red action dialog for sign-out and delete flows.
 Future<bool> confirmDestructive(
@@ -17,7 +18,7 @@ Future<bool> confirmDestructive(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('ยกเลิก'),
+          child: Text(tr.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),

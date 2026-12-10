@@ -13,6 +13,8 @@ import '../auth/sign_in_buttons.dart';
 import 'account_actions.dart';
 import 'settings_providers.dart';
 import 'settings_sheets.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 const _chevron = Color(0xFFB6BBC4);
 
@@ -29,7 +31,7 @@ class MoreScreen extends ConsumerWidget {
     void toast(String message) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
-    void soon() => toast('ฟีเจอร์นี้จะมาในเวอร์ชันถัดไป');
+    void soon() => toast(tr.comingNextVersion);
 
     Future<void> signIn() async {
       final method = await showModalBottomSheet<SignInMode>(
@@ -46,9 +48,9 @@ class MoreScreen extends ConsumerWidget {
             ? actions.signInWithApple()
             : actions.signInWithGoogle());
       } on AuthNotConfigured {
-        toast('ยังเข้าสู่ระบบไม่ได้ในเวอร์ชันนี้');
+        toast(tr.signInUnavailable);
       } catch (_) {
-        toast('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง');
+        toast(tr.signInFailed);
       }
     }
 
@@ -58,10 +60,10 @@ class MoreScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, 8, 20, bottomInset),
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'บัญชีของฉัน',
+                tr.myAccount,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
@@ -78,29 +80,44 @@ class MoreScreen extends ConsumerWidget {
                   ? () async {
                       final c = ref.read(syncControllerProvider.notifier);
                       if (ref.read(syncControllerProvider) == SyncPhase.off) {
-                        toast('ยังซิงก์ไม่ได้ในเวอร์ชันนี้');
+                        toast(tr.syncUnavailable);
                       } else if (!await c.syncNow()) {
-                        toast(
-                          'ซิงก์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
-                        );
+                        toast(tr.syncFailedCheckNet);
                       }
                     }
                   : signIn,
             ),
             _Section(
-              title: 'การตั้งค่า',
+              title: tr.settings,
               rows: [
                 _Row(
                   icon: LucideIcons.coins,
-                  label: 'สกุลเงิน',
+                  label: tr.currency,
                   value: 'THB',
                   onTap: () => showCurrencySheet(context),
                 ),
                 _Row(
+                  key: const Key('account-language'),
+                  icon: LucideIcons.languages,
+                  label: tr.languageLabel,
+                  value: tr.languageName,
+                  onTap: () async {
+                    final picked = await showLanguageSheet(
+                      context,
+                      selected: tr.language,
+                    );
+                    if (picked != null && picked != tr.language) {
+                      await ref
+                          .read(accountActionsProvider)
+                          .setLanguage(picked);
+                    }
+                  },
+                ),
+                _Row(
                   key: const Key('account-cycle'),
                   icon: LucideIcons.calendarRange,
-                  label: 'วันเริ่มรอบเดือน',
-                  value: cycleDay == null ? null : 'วันที่ $cycleDay',
+                  label: tr.cycleStartDay,
+                  value: cycleDay == null ? null : tr.dayOfMonth(cycleDay),
                   onTap: () async {
                     if (cycleDay == null) return;
                     final picked = await showCycleDaySheet(
@@ -116,69 +133,67 @@ class MoreScreen extends ConsumerWidget {
                 ),
                 _Row(
                   icon: LucideIcons.wallet,
-                  label: 'บัญชีและกระเป๋าเงิน',
+                  label: tr.accountsAndWallets,
                   onTap: () => context.push(Routes.accounts),
                 ),
                 _Row(
                   icon: LucideIcons.tags,
-                  label: 'หมวดหมู่',
+                  label: tr.categories,
                   onTap: () => context.push(Routes.categories),
                 ),
                 _Row(
                   icon: LucideIcons.bell,
-                  label: 'การแจ้งเตือน',
-                  value: 'เร็วๆ นี้',
+                  label: tr.notifications,
+                  value: tr.comingSoon,
                   onTap: soon,
                 ),
               ],
             ),
             _Section(
-              title: 'ข้อมูลและความปลอดภัย',
+              title: tr.dataAndSecurity,
               rows: [
                 _Row(
                   icon: LucideIcons.download,
-                  label: 'ส่งออกข้อมูล (CSV)',
-                  value: 'เร็วๆ นี้',
+                  label: tr.exportCsv,
+                  value: tr.comingSoon,
                   onTap: soon,
                 ),
                 if (signedIn)
                   _Row(
                     icon: LucideIcons.smartphone,
-                    label: 'อุปกรณ์ที่เข้าสู่ระบบ',
+                    label: tr.signedInDevices,
                     onTap: ref.read(syncBackendProvider) == null
-                        ? () => toast('ยังไม่พร้อมใช้งานในเวอร์ชันนี้')
+                        ? () => toast(tr.notAvailableYet)
                         : () => context.push(Routes.devices),
                   ),
                 _Row(
                   icon: LucideIcons.lock,
-                  label: 'ล็อกแอปด้วย Face ID',
-                  value: 'เร็วๆ นี้',
+                  label: tr.faceIdLock,
+                  value: tr.comingSoon,
                   onTap: soon,
                 ),
               ],
             ),
             _Section(
-              title: 'บัญชี',
+              title: tr.account,
               rows: [
                 if (signedIn)
                   _Row(
                     icon: LucideIcons.logOut,
-                    label: 'ออกจากระบบ',
+                    label: tr.signOut,
                     chevron: false,
                     onTap: () => _signOut(context, ref),
                   )
                 else
                   _Row(
                     icon: LucideIcons.logIn,
-                    label: 'เข้าสู่ระบบ',
+                    label: tr.signIn,
                     chevron: false,
                     onTap: signIn,
                   ),
                 _Row(
                   icon: LucideIcons.trash2,
-                  label: signedIn
-                      ? 'ลบบัญชีและข้อมูลทั้งหมด'
-                      : 'ลบข้อมูลทั้งหมด',
+                  label: signedIn ? tr.deleteAccountAll : tr.deleteAllData,
                   color: AppColors.expense,
                   chevron: false,
                   onTap: () => _deleteAll(context, ref, signedIn: signedIn),
@@ -208,11 +223,9 @@ class MoreScreen extends ConsumerWidget {
     final pending = ref.read(pendingSyncCountProvider).value ?? 0;
     final ok = await confirmDestructive(
       context,
-      title: 'ออกจากระบบ?',
-      body: pending > 0
-          ? 'ข้อมูลในเครื่องนี้จะถูกล้าง มี $pending รายการที่ยังไม่ได้ซิงก์และจะหายไป'
-          : 'ข้อมูลในเครื่องนี้จะถูกล้าง เข้าสู่ระบบอีกครั้งเพื่อดึงข้อมูลกลับมา',
-      action: 'ออกจากระบบ',
+      title: tr.signOutQ,
+      body: pending > 0 ? tr.signOutPendingBody(pending) : tr.signOutBody,
+      action: tr.signOut,
     );
     if (ok) await ref.read(accountActionsProvider).signOut();
   }
@@ -224,19 +237,16 @@ class MoreScreen extends ConsumerWidget {
   }) async {
     final first = await confirmDestructive(
       context,
-      title: signedIn ? 'ลบบัญชีและข้อมูลทั้งหมด?' : 'ลบข้อมูลทั้งหมด?',
-      body: signedIn
-          ? 'บัญชีจะถูกลบจากเซิร์ฟเวอร์ พร้อมรายการ หมวดหมู่ และการตั้งค่า'
-                'ทั้งหมดในทุกอุปกรณ์ และกู้คืนไม่ได้'
-          : 'รายการ หมวดหมู่ และการตั้งค่าทั้งหมดจะถูกลบ และกู้คืนไม่ได้',
-      action: 'ดำเนินการต่อ',
+      title: signedIn ? tr.deleteAccountQ : tr.deleteAllDataQ,
+      body: signedIn ? tr.deleteAccountBody : tr.deleteAllBody,
+      action: tr.continue_,
     );
     if (!first || !context.mounted) return;
     final second = await confirmDestructive(
       context,
-      title: 'ยืนยันอีกครั้ง',
-      body: 'ลบแล้วกู้คืนไม่ได้ แอปจะกลับไปหน้าเริ่มต้น',
-      action: 'ลบทั้งหมด',
+      title: tr.confirmAgain,
+      body: tr.deleteFinalBody,
+      action: tr.deleteAll,
     );
     if (!second) return;
     try {
@@ -245,13 +255,7 @@ class MoreScreen extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'ลบข้อมูลบนเซิร์ฟเวอร์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
-            ),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(tr.deleteServerFailed)));
     }
   }
 }
@@ -308,7 +312,7 @@ class _ProfileCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name ?? 'ตั้งชื่อของคุณ',
+                      name ?? tr.setYourName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -367,9 +371,9 @@ class _ProfileCard extends ConsumerWidget {
                           Flexible(
                             child: Text(
                               switch (mode) {
-                                SignInMode.google => 'เชื่อมต่อกับ Google',
-                                SignInMode.apple => 'เชื่อมต่อกับ Apple',
-                                _ => 'ใช้งานแบบไม่ล็อกอิน',
+                                SignInMode.google => tr.connectedGoogle,
+                                SignInMode.apple => tr.connectedApple,
+                                _ => tr.guestMode,
                               },
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -412,30 +416,26 @@ class _SyncCard extends ConsumerWidget {
         ? switch (phase) {
             SyncPhase.syncing => (
               LucideIcons.refreshCw,
-              'กำลังซิงก์…',
-              'ซิงก์ตอนนี้',
+              tr.syncing,
+              tr.syncNow,
             ),
             SyncPhase.failed => (
               LucideIcons.cloudOff,
-              'ซิงก์ไม่สำเร็จ จะลองใหม่อัตโนมัติ',
-              'ลองอีกครั้ง',
+              tr.syncFailedRetry,
+              tr.tryAgain,
             ),
             _ when (pending ?? 0) > 0 => (
               LucideIcons.cloudUpload,
-              'รอซิงก์ $pending รายการ',
-              'ซิงก์ตอนนี้',
+              tr.pendingSync(pending),
+              tr.syncNow,
             ),
             _ => (
               LucideIcons.cloudCheck,
-              last == null ? 'ซิงก์ครบแล้ว' : 'ซิงก์ล่าสุด ${timeTh(last)}',
-              'ซิงก์ตอนนี้',
+              last == null ? tr.allSynced : tr.lastSynced(timeTh(last)),
+              tr.syncNow,
             ),
           }
-        : (
-            LucideIcons.hardDrive,
-            'ข้อมูลเก็บในเครื่องนี้เท่านั้น',
-            'เข้าสู่ระบบ',
-          );
+        : (LucideIcons.hardDrive, tr.localOnly, tr.signIn);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
@@ -459,6 +459,7 @@ class _SyncCard extends ConsumerWidget {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.accent,
               textStyle: const TextStyle(
+                fontFamily: appFontFamily,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -484,8 +485,8 @@ class _SignInSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'เข้าสู่ระบบเพื่อสำรองและซิงก์ข้อมูล',
+            Text(
+              tr.signInToBackup,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
@@ -634,8 +635,8 @@ class _NameSheetState extends State<_NameSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'ชื่อที่แสดง',
+            Text(
+              tr.displayName,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
@@ -647,7 +648,7 @@ class _NameSheetState extends State<_NameSheet> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => Navigator.of(context).pop(_name.text),
               decoration: InputDecoration(
-                hintText: 'เช่น สมชาย',
+                hintText: tr.nameHint,
                 counterText: '',
                 filled: true,
                 fillColor: AppColors.surface,
@@ -667,7 +668,7 @@ class _NameSheetState extends State<_NameSheet> {
                   backgroundColor: AppColors.accent,
                   shape: const StadiumBorder(),
                 ),
-                child: const Text('บันทึก'),
+                child: Text(tr.save),
               ),
             ),
           ],

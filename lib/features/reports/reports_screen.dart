@@ -11,6 +11,7 @@ import 'insight.dart';
 import 'report_controller.dart';
 import 'report_period.dart';
 import 'report_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: 04 รายงานสรุป
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -84,9 +85,9 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
-            'รายงาน',
+            tr.tabReports,
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
           ),
         ),
@@ -189,10 +190,10 @@ class _KindToggle extends StatelessWidget {
   final ReportKind kind;
   final ValueChanged<ReportKind> onChanged;
 
-  static const _labels = {
-    ReportKind.week: 'สัปดาห์',
-    ReportKind.month: 'เดือน',
-    ReportKind.year: 'ปี',
+  static Map<ReportKind, String> get _labels => {
+    ReportKind.week: tr.periodWeek,
+    ReportKind.month: tr.periodMonth,
+    ReportKind.year: tr.periodYear,
   };
 
   @override
@@ -290,19 +291,19 @@ class _Summary extends StatelessWidget {
     return Row(
       children: [
         tile(
-          'รายรับ',
+          tr.income,
           formatThb(totals.income, compact: true),
           AppColors.accent,
         ),
         const SizedBox(width: 10),
         tile(
-          'รายจ่าย',
+          tr.expense,
           formatThb(totals.expense, compact: true),
           AppColors.expense,
         ),
         const SizedBox(width: 10),
         tile(
-          'ออมได้',
+          tr.saved,
           saved == null ? '—' : '$saved%',
           (saved ?? 0) < 0 ? AppColors.expense : AppColors.ink,
           key: const Key('saved'),
@@ -344,8 +345,8 @@ class _Breakdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'รายจ่ายตามหมวดหมู่',
+          Text(
+            tr.expenseByCategory,
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 20),
@@ -385,8 +386,8 @@ class _Breakdown extends StatelessWidget {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'รวม',
+                        Text(
+                          tr.total,
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.muted,
@@ -410,8 +411,8 @@ class _Breakdown extends StatelessWidget {
               const SizedBox(width: 20),
               Expanded(
                 child: empty
-                    ? const Text(
-                        'ยังไม่มีรายจ่ายในช่วงนี้',
+                    ? Text(
+                        tr.noExpensesInPeriod,
                         style: TextStyle(fontSize: 14, color: AppColors.muted),
                       )
                     : Column(
@@ -478,7 +479,7 @@ class _Trend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = points.isEmpty ? 'เดือน' : points.last.period.unit;
+    final kind = points.isEmpty ? ReportKind.month : points.last.period.kind;
     final maxY = points.fold<int>(
       0,
       (m, p) => [
@@ -503,16 +504,16 @@ class _Trend extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${points.isEmpty ? 6 : points.length} $unitล่าสุด',
+                  tr.lastNPeriods(points.isEmpty ? 6 : points.length, kind),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const _Key(color: AppColors.accent, label: 'รับ'),
+              _Key(color: AppColors.accent, label: tr.inShort),
               const SizedBox(width: 12),
-              const _Key(color: AppColors.expense, label: 'จ่าย'),
+              _Key(color: AppColors.expense, label: tr.outShort),
             ],
           ),
           const SizedBox(height: 16),

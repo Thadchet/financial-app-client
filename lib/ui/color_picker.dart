@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'tokens.dart';
+import 'theme.dart';
+import '../l10n/strings.dart';
 
 /// Opens a sheet to pick any color, starting from [initial] (ARGB).
 /// Returns the chosen color as opaque ARGB, or null if dismissed.
@@ -75,8 +77,8 @@ class _ColorPickerSheetState extends State<_ColorPickerSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'เลือกสี',
+            Text(
+              tr.pickColor,
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 14),
@@ -127,8 +129,8 @@ class _ColorPickerSheetState extends State<_ColorPickerSheet> {
             ),
             if (isTooLight(_argb)) ...[
               const SizedBox(height: 8),
-              const Text(
-                'สีอ่อนมาก ไอคอนอาจมองเห็นไม่ชัด',
+              Text(
+                tr.colorTooLight,
                 style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
@@ -141,11 +143,12 @@ class _ColorPickerSheetState extends State<_ColorPickerSheet> {
                   backgroundColor: AppColors.accent,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
+                    fontFamily: appFontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: const Text('ใช้สีนี้'),
+                child: Text(tr.useThisColor),
               ),
             ),
           ],
@@ -314,7 +317,7 @@ class CustomColorSwatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isCustom,
-      label: 'เลือกสีเอง',
+      label: tr.customColor,
       child: GestureDetector(
         onTap: () async {
           final picked = await showColorPicker(context, initial: current);

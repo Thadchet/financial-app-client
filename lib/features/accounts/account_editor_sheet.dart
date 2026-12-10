@@ -7,6 +7,8 @@ import '../../ui/color_picker.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'account_repository.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// "เพิ่มบัญชี / บัตร / e-Wallet" from the 02b picker, or the same sheet
 /// prefilled for [existing]. Returns the account id when saved.
@@ -80,12 +82,11 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
       setState(() {
         _nameError = switch (err) {
           null => null,
-          AccountNameError.empty => 'ใส่ชื่อบัญชี',
-          AccountNameError.tooLong =>
-            'ชื่อยาวได้ไม่เกิน $maxAccountName ตัวอักษร',
-          AccountNameError.duplicate => 'มีบัญชีชื่อนี้อยู่แล้ว',
+          AccountNameError.empty => tr.enterAccountName,
+          AccountNameError.tooLong => tr.nameTooLong(maxAccountName),
+          AccountNameError.duplicate => tr.accountNameTaken,
         };
-        _amountError = amount == null ? 'ใส่จำนวนเงินให้ถูกต้อง' : null;
+        _amountError = amount == null ? tr.enterValidAmount : null;
       });
       if (err != null || amount == null) return;
 
@@ -119,14 +120,12 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('ลบบัญชีนี้ไม่ได้'),
-          content: const Text(
-            'ต้องมีอย่างน้อย 1 บัญชี เพิ่มบัญชีอื่นก่อนแล้วค่อยลบบัญชีนี้',
-          ),
+          title: Text(tr.cantDeleteAccount),
+          content: Text(tr.needOneAccount),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('ตกลง'),
+              child: Text(tr.ok),
             ),
           ],
         ),
@@ -137,19 +136,17 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('ลบบัญชี "${a.name}"?'),
-        content: const Text(
-          'รายการเดิมของบัญชีนี้ยังอยู่ แต่จะเลือกบัญชีนี้ไม่ได้อีก',
-        ),
+        title: Text(tr.deleteAccountNamedQ(a.name)),
+        content: Text(tr.deleteAccountKeepsTx),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('ยกเลิก'),
+            child: Text(tr.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-            child: const Text('ลบ'),
+            child: Text(tr.delete),
           ),
         ],
       ),
@@ -159,10 +156,10 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
     if (mounted) Navigator.of(context).pop();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('ลบบัญชี ${a.name} แล้ว'),
+        content: Text(tr.accountDeleted(a.name)),
         persist: false,
         action: SnackBarAction(
-          label: 'เลิกทำ',
+          label: tr.undo,
           onPressed: () => repo.unarchive(a.id),
         ),
       ),
@@ -211,11 +208,11 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _isEdit ? 'แก้ไขบัญชี' : 'เพิ่มบัญชี',
+              _isEdit ? tr.editAccount : tr.addAccount,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 14),
-            const Text('ประเภท', style: label),
+            Text(tr.type, style: label),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -232,7 +229,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               ],
             ),
             const SizedBox(height: 14),
-            const Text('ชื่อ', style: label),
+            Text(tr.name, style: label),
             const SizedBox(height: 6),
             TextField(
               key: const Key('account-name'),
@@ -246,16 +243,16 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               style: const TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: _decoration(
                 hint: switch (_type) {
-                  AccountType.cash => 'เช่น เงินสด',
-                  AccountType.ewallet => 'เช่น TrueMoney Wallet',
-                  AccountType.bank => 'เช่น กสิกรไทย ออมทรัพย์',
-                  AccountType.credit => 'เช่น KTC Visa',
+                  AccountType.cash => tr.hintCash,
+                  AccountType.ewallet => tr.hintEwallet,
+                  AccountType.bank => tr.hintBank,
+                  AccountType.credit => tr.hintCredit,
                 },
                 error: _nameError,
               ),
             ),
             const SizedBox(height: 14),
-            Text(_isCredit ? 'ยอดค้างตอนนี้' : 'ยอดเงินตอนนี้', style: label),
+            Text(_isCredit ? tr.owedNow : tr.balanceNow, style: label),
             const SizedBox(height: 6),
             TextField(
               key: const Key('account-opening'),
@@ -277,13 +274,11 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
             ),
             const SizedBox(height: 4),
             Text(
-              _isCredit
-                  ? 'ยอดที่ยังไม่ได้จ่ายบัตรก่อนเริ่มจดในแอป'
-                  : 'ยอดก่อนเริ่มจดในแอป รายการต่อจากนี้จะบวกลบจากยอดนี้',
+              _isCredit ? tr.owedHelp : tr.balanceHelp,
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 14),
-            const Text('สี', style: label),
+            Text(tr.color, style: label),
             const SizedBox(height: 8),
             Wrap(
               spacing: 12,
@@ -329,11 +324,12 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
                   backgroundColor: AppColors.accent,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
+                    fontFamily: appFontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: Text(_isEdit ? 'บันทึก' : 'เพิ่มบัญชี'),
+                child: Text(_isEdit ? tr.save : tr.addAccount),
               ),
             ),
             if (_isEdit) ...[
@@ -341,7 +337,7 @@ class _AccountEditorState extends ConsumerState<_AccountEditor> {
               TextButton(
                 onPressed: _saving ? null : _archive,
                 style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-                child: const Text('ลบบัญชี'),
+                child: Text(tr.deleteAccount),
               ),
             ],
           ],

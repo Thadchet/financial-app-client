@@ -6,6 +6,7 @@ import '../../db/database.dart';
 import '../../db/providers.dart';
 import '../transactions/transaction_repository.dart';
 import 'report_period.dart';
+import '../../l10n/strings.dart';
 
 class CategorySpend {
   const CategorySpend({
@@ -37,7 +38,7 @@ List<CategorySpend> topWithOther(List<CategorySpend> sorted, {int keep = 4}) {
   final rest = sorted.skip(keep).fold(0, (sum, c) => sum + c.total.value);
   return [
     ...sorted.take(keep),
-    CategorySpend(name: 'อื่นๆ', color: otherSliceColor, total: Satang(rest)),
+    CategorySpend(name: tr.other, color: otherSliceColor, total: Satang(rest)),
   ];
 }
 

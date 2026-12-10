@@ -14,6 +14,7 @@ import '../../ui/widgets/transaction_tile.dart';
 import '../reports/report_period.dart';
 import '../settings/settings_providers.dart';
 import 'transaction_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Tab "รายการ": every transaction of one budget month, grouped by day.
 /// No frame in the design file — built from the same tokens and the
@@ -50,9 +51,9 @@ class TransactionsScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'รายการ',
+                          tr.tabTransactions,
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
@@ -194,13 +195,13 @@ class _PeriodStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          arrow(LucideIcons.chevronLeft, 'เดือนก่อน', onPrev),
+          arrow(LucideIcons.chevronLeft, tr.prevMonth, onPrev),
           Text(
             label,
             key: const Key('list-period'),
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
-          arrow(LucideIcons.chevronRight, 'เดือนถัดไป', onNext),
+          arrow(LucideIcons.chevronRight, tr.nextMonth, onNext),
         ],
       ),
     );
@@ -259,9 +260,9 @@ class _KindChips extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          chip(null, 'ทั้งหมด'),
-          chip(EntryKind.expense, 'รายจ่าย'),
-          chip(EntryKind.income, 'รายรับ'),
+          chip(null, tr.all),
+          chip(EntryKind.expense, tr.expense),
+          chip(EntryKind.income, tr.income),
         ],
       ),
     );
@@ -286,7 +287,7 @@ class _Totals extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '$count รายการ',
+            tr.txCount(count),
             style: muted,
             overflow: TextOverflow.ellipsis,
           ),
@@ -302,7 +303,7 @@ class _Totals extends StatelessWidget {
               children: [
                 if (income != null)
                   Text(
-                    'รับ ${formatThb(income!, compact: true)}',
+                    tr.inAmount(formatThb(income!, compact: true)),
                     key: const Key('list-income'),
                     style: const TextStyle(
                       fontSize: 14,
@@ -314,7 +315,7 @@ class _Totals extends StatelessWidget {
                   const SizedBox(width: 12),
                 if (expense != null)
                   Text(
-                    'จ่าย ${formatThb(expense!, compact: true)}',
+                    tr.outAmount(formatThb(expense!, compact: true)),
                     key: const Key('list-expense'),
                     style: const TextStyle(
                       fontSize: 14,
@@ -401,7 +402,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.only(bottom: 120),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -409,7 +410,7 @@ class _Empty extends StatelessWidget {
           Icon(LucideIcons.receiptText, size: 40, color: AppColors.line),
           SizedBox(height: 12),
           Text(
-            'ไม่มีรายการในเดือนนี้',
+            tr.noTxThisMonth,
             style: TextStyle(fontSize: 15, color: AppColors.muted),
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db/database.dart';
 import '../db/providers.dart';
 import 'sync_backend.dart';
+import '../l10n/strings.dart';
 
 /// One signed-in device of the user (A4 อุปกรณ์ที่เข้าสู่ระบบ).
 class DeviceRecord {
@@ -75,7 +76,7 @@ Future<ThisDevice> _describe() async {
   } catch (_) {
     // Plugin missing: fall through.
   }
-  return const ThisDevice(name: 'อุปกรณ์นี้', platform: 'other');
+  return ThisDevice(name: tr.thisDevice, platform: 'other');
 }
 
 /// Stable id of this install, created on first use. Cleared with the rest of

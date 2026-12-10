@@ -8,6 +8,8 @@ import '../settings/settings_providers.dart';
 import '../settings/settings_sheets.dart';
 import 'auth_service.dart';
 import 'onboarding.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: A3 ตั้งค่าครั้งแรก. Shown once after A1; the router moves
 /// on when setup is finished or skipped.
@@ -73,9 +75,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       await action(ref.read(setupActionsProvider));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('บันทึกไม่สำเร็จ ลองอีกครั้ง')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr.saveFailed)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -113,7 +114,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      name.isEmpty ? 'ยินดีต้อนรับ' : 'ยินดีต้อนรับ, $name',
+                      name.isEmpty ? tr.welcome : tr.welcomeName(name),
                       key: const Key('setup-title'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -123,13 +124,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'ตั้งค่าเล็กน้อยก่อนเริ่มใช้งาน แก้ไขภายหลังได้ในหน้าบัญชี',
+                    Text(
+                      tr.setupIntro,
                       style: TextStyle(fontSize: 15, color: AppColors.muted),
                     ),
                     const SizedBox(height: 28),
                     _Labeled(
-                      label: 'ชื่อที่แสดง',
+                      label: tr.displayName,
                       child: TextField(
                         key: const Key('setup-name'),
                         controller: _name,
@@ -139,23 +140,23 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           fontSize: 15,
                           color: AppColors.ink,
                         ),
-                        decoration: _inputDecoration(hint: 'เช่น สมชาย'),
+                        decoration: _inputDecoration(hint: tr.nameHint),
                       ),
                     ),
                     const SizedBox(height: 16),
                     _Labeled(
-                      label: 'สกุลเงินหลัก',
+                      label: tr.mainCurrency,
                       child: _SelectField(
-                        text: '฿ บาทไทย (THB)',
+                        text: tr.thbName,
                         onTap: _pickCurrency,
                       ),
                     ),
                     const SizedBox(height: 16),
                     _Labeled(
-                      label: 'วันเริ่มรอบเดือน',
+                      label: tr.cycleStartDay,
                       child: _SelectField(
                         key: const Key('setup-cycle'),
-                        text: 'วันที่ $_cycleStartDay ของเดือน',
+                        text: tr.dayOfEachMonth(_cycleStartDay),
                         onTap: _pickCycleDay,
                       ),
                     ),
@@ -187,11 +188,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           backgroundColor: AppColors.accent,
                           shape: const StadiumBorder(),
                           textStyle: const TextStyle(
+                            fontFamily: appFontFamily,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        child: const Text('เริ่มใช้งาน'),
+                        child: Text(tr.getStarted),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -203,11 +205,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           foregroundColor: AppColors.muted,
                           shape: const StadiumBorder(),
                           textStyle: const TextStyle(
+                            fontFamily: appFontFamily,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        child: const Text('ข้ามไปก่อน'),
+                        child: Text(tr.skipForNow),
                       ),
                     ),
                   ],
@@ -371,7 +374,7 @@ class _MergeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'พบ $count รายการในเครื่องนี้',
+                  tr.foundOnDevice(count),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -380,9 +383,7 @@ class _MergeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  value
-                      ? 'รายการที่จดไว้ก่อนล็อกอินจะถูกย้ายเข้าบัญชีของคุณ'
-                      : 'รายการที่จดไว้ก่อนล็อกอินจะอยู่ในเครื่องนี้เท่านั้น',
+                  value ? tr.guestDataMoves : tr.guestDataStays,
                   style: const TextStyle(fontSize: 14, color: AppColors.accent),
                 ),
               ],

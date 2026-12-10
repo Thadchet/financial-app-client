@@ -4,6 +4,7 @@ import '../../core/clock.dart';
 import '../../core/period.dart';
 import '../../db/database.dart';
 import '../../db/providers.dart';
+import '../../l10n/strings.dart';
 
 final cycleStartDayProvider = StreamProvider<int>((ref) {
   return ref.watch(databaseProvider).watchKv(KvKeys.cycleStartDay).map((v) {
@@ -24,4 +25,13 @@ final currentCycleProvider = Provider<Cycle?>((ref) {
   final startDay = ref.watch(cycleStartDayProvider).value;
   if (startDay == null) return null;
   return cycleFor(ref.watch(clockProvider)(), startDay);
+});
+
+/// UI language. Thai until the user picks English: many Thai users run
+/// their phones in English, so the device language is not a good hint.
+final languageProvider = StreamProvider<AppLanguage>((ref) {
+  return ref
+      .watch(databaseProvider)
+      .watchKv(KvKeys.language)
+      .map(AppLanguage.fromCode);
 });

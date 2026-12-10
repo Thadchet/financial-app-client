@@ -16,6 +16,8 @@ import '../categories/category_editor_sheet.dart';
 import '../categories/category_repository.dart';
 import 'add_transaction_controller.dart';
 import 'transaction_repository.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: 02 เพิ่มรายการ. With [editId] the same form edits an
 /// existing transaction and offers delete.
@@ -35,14 +37,12 @@ class AddTransactionScreen extends ConsumerWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: _TopBar(
-                  title: editId == null ? 'เพิ่มรายการ' : 'แก้ไขรายการ',
-                ),
+                child: _TopBar(title: editId == null ? tr.addTx : tr.editTx),
               ),
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Text(
-                    'ไม่พบรายการนี้',
+                    tr.txNotFound,
                     style: TextStyle(fontSize: 15, color: AppColors.muted),
                   ),
                 ),
@@ -91,17 +91,17 @@ class _Form extends ConsumerWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('ลบรายการนี้?'),
-          content: const Text('ยอดเงินในบัญชีและรายงานจะถูกคำนวณใหม่'),
+          title: Text(tr.deleteTxQ),
+          content: Text(tr.deleteTxBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('ยกเลิก'),
+              child: Text(tr.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-              child: const Text('ลบ'),
+              child: Text(tr.delete),
             ),
           ],
         ),
@@ -115,11 +115,11 @@ class _Form extends ConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(true);
       messenger.showSnackBar(
         SnackBar(
-          content: const Text('ลบรายการแล้ว'),
+          content: Text(tr.txDeleted),
           // Snackbars with an action stay up until dismissed by default.
           persist: false,
           action: SnackBarAction(
-            label: 'เลิกทำ',
+            label: tr.undo,
             onPressed: () => repo.restore(id),
           ),
         ),
@@ -134,7 +134,7 @@ class _Form extends ConsumerWidget {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               _TopBar(
-                title: isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการ',
+                title: isEdit ? tr.editTx : tr.addTx,
                 onDelete: isEdit ? delete : null,
               ),
               const SizedBox(height: 24),
@@ -192,6 +192,7 @@ class _Form extends ConsumerWidget {
                 disabledBackgroundColor: AppColors.line,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
+                  fontFamily: appFontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -204,7 +205,7 @@ class _Form extends ConsumerWidget {
                         color: Colors.white,
                       ),
                     )
-                  : Text(isEdit ? 'บันทึกการแก้ไข' : 'บันทึกรายการ'),
+                  : Text(isEdit ? tr.saveChanges : tr.saveTx),
             ),
           ),
         ),
@@ -251,7 +252,7 @@ class _TopBar extends StatelessWidget {
           color: AppColors.surface,
           shape: const CircleBorder(),
           child: IconButton(
-            tooltip: 'ปิด',
+            tooltip: tr.close,
             icon: const Icon(LucideIcons.x, size: 20, color: AppColors.ink),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
@@ -270,7 +271,7 @@ class _TopBar extends StatelessWidget {
             color: AppColors.surface,
             shape: const CircleBorder(),
             child: IconButton(
-              tooltip: 'ลบรายการ',
+              tooltip: tr.deleteTx,
               icon: const Icon(
                 LucideIcons.trash2,
                 size: 20,
@@ -331,8 +332,8 @@ class _KindToggle extends StatelessWidget {
       ),
       child: Row(
         children: [
-          seg(EntryKind.expense, 'รายจ่าย'),
-          seg(EntryKind.income, 'รายรับ'),
+          seg(EntryKind.expense, tr.expense),
+          seg(EntryKind.income, tr.income),
         ],
       ),
     );
@@ -354,10 +355,7 @@ class _AmountInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
-          'จำนวนเงิน',
-          style: TextStyle(fontSize: 14, color: AppColors.muted),
-        ),
+        Text(tr.amount, style: TextStyle(fontSize: 14, color: AppColors.muted)),
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -437,14 +435,14 @@ class _CategorySection extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'หมวดหมู่',
+            Text(
+              tr.categories_,
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             GestureDetector(
               onTap: () => context.push(Routes.categoriesFor(kind)),
-              child: const Text(
-                'จัดการ',
+              child: Text(
+                tr.manage,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -560,13 +558,13 @@ class _NewCategoryTile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: const Column(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(LucideIcons.plus, size: 22, color: AppColors.muted),
               SizedBox(height: 6),
               Text(
-                'เพิ่มหมวด',
+                tr.addCategoryShort,
                 style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
@@ -612,7 +610,7 @@ class _Fields extends StatelessWidget {
         children: [
           _FieldRow(
             icon: LucideIcons.calendar,
-            label: 'วันที่',
+            label: tr.date,
             onTap: onPickDate,
             child: Text(
               relativeDayLabelTh(date, now: DateTime.now()),
@@ -622,14 +620,14 @@ class _Fields extends StatelessWidget {
           const Divider(height: 1),
           _FieldRow(
             icon: LucideIcons.wallet,
-            label: 'บัญชี',
+            label: tr.account,
             onTap: onPickAccount,
             child: Text(accountName, style: _valueStyle),
           ),
           const Divider(height: 1),
           _FieldRow(
             icon: LucideIcons.pencilLine,
-            label: 'บันทึก',
+            label: tr.note,
             child: TextFormField(
               key: const Key('note'),
               initialValue: initialNote,
@@ -637,8 +635,8 @@ class _Fields extends StatelessWidget {
               textAlign: TextAlign.end,
               maxLength: 120,
               style: _valueStyle,
-              decoration: const InputDecoration.collapsed(
-                hintText: 'เพิ่มโน้ต (ไม่บังคับ)',
+              decoration: InputDecoration.collapsed(
+                hintText: tr.noteHint,
                 hintStyle: TextStyle(fontSize: 15, color: AppColors.muted),
               ).copyWith(counterText: ''),
             ),

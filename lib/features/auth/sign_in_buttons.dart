@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/tokens.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Sign in with Apple, styled per Apple's guidelines: black, the Apple
 /// logo, and at least as prominent as the Google button next to it.
@@ -26,18 +28,19 @@ class AppleSignInButton extends StatelessWidget {
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white,
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: appFontFamily,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.apple, size: 22),
             SizedBox(width: 8),
             Flexible(
-              child: Text(
-                'ดำเนินการต่อด้วย Apple',
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(tr.continueApple, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),
@@ -68,9 +71,13 @@ class GoogleSignInButton extends StatelessWidget {
           foregroundColor: AppColors.ink,
           side: const BorderSide(color: AppColors.line),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: appFontFamily,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
@@ -90,10 +97,7 @@ class GoogleSignInButton extends StatelessWidget {
             ),
             SizedBox(width: 10),
             Flexible(
-              child: Text(
-                'ดำเนินการต่อด้วย Google',
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(tr.continueGoogle, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),

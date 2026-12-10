@@ -7,6 +7,7 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'account_editor_sheet.dart';
 import 'account_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Manage accounts, cards and e-wallets ("จัดการ" in the 02b picker).
 class AccountsScreen extends ConsumerStatefulWidget {
@@ -51,19 +52,19 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               children: [
                 _CircleButton(
                   icon: LucideIcons.chevronLeft,
-                  tooltip: 'กลับ',
+                  tooltip: tr.back,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'บัญชีและกระเป๋าเงิน',
+                    tr.accountsAndWallets,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),
                 _CircleButton(
                   icon: LucideIcons.plus,
-                  tooltip: 'เพิ่มบัญชี',
+                  tooltip: tr.addAccount,
                   onPressed: () => showAccountEditor(context),
                 ),
               ],
@@ -78,8 +79,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'ยอดรวมทุกบัญชี',
+                  Text(
+                    tr.totalAllAccounts,
                     style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                   const SizedBox(height: 4),
@@ -97,8 +98,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
-                    'หักยอดค้างบัตรเครดิตแล้ว',
+                  Text(
+                    tr.afterCardDebt,
                     style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ],
@@ -136,8 +137,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'ลากที่ ⋮⋮ เพื่อเรียงลำดับ ลำดับนี้ใช้ตอนเลือกบัญชี',
+            Text(
+              tr.reorderAccountsHelp,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
@@ -233,7 +234,7 @@ class _AccountRow extends StatelessWidget {
             ReorderableDragStartListener(
               index: index,
               child: Semantics(
-                label: 'ลากเพื่อเรียง ${a.name}',
+                label: tr.dragToReorder(a.name),
                 child: const Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(

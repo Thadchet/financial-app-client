@@ -43,11 +43,14 @@ class AppDatabase extends _$AppDatabase {
 
   /// Wipes every table, including settings, and re-creates the default
   /// categories and account: the app is back to its first launch (A1).
+  /// Wipes everything except device preferences (the UI language).
   Future<void> resetAll() => transaction(() async {
+    final language = await readKv(KvKeys.language);
     for (final table in allTables.toList().reversed) {
       await delete(table).go();
     }
     await seedDefaults(this);
+    if (language != null) await writeKv(KvKeys.language, language);
   });
 
   Future<String?> readKv(String key) async {
@@ -107,5 +110,8 @@ abstract final class KvKeys {
   static const deviceId = 'device_id';
 
   /// + table name: highest `server_seq` pulled for that table.
+  /// UI language, 'th' or 'en'. Missing = Thai. Kept across resets.
+  static const language = 'language';
+
   static const syncCursorPrefix = 'sync_cursor_';
 }

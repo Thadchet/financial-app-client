@@ -9,6 +9,8 @@ import '../../sync/devices.dart';
 import '../../sync/sync_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets/confirm_dialog.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// A4 → อุปกรณ์ที่เข้าสู่ระบบ. Lists the devices signed in to this Google
 /// account and signs others out. No design frame; follows the accounts
@@ -68,7 +70,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       await action();
       _toast(done);
     } catch (_) {
-      _toast('ทำรายการไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง');
+      _toast(tr.actionFailedNet);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -85,32 +87,30 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   Future<void> _signOutOne(DeviceRecord d) async {
     final ok = await confirmDestructive(
       context,
-      title: 'ออกจากระบบ ${d.name}?',
-      body: 'เครื่องนั้นจะส่งข้อมูลที่ค้างอยู่ขึ้นก่อน แล้วออกจากระบบและล้างข้อมูลในเครื่อง เมื่อเชื่อมต่ออินเทอร์เน็ตครั้งถัดไป',
-      action: 'ออกจากระบบ',
+      title: tr.signOutDeviceQ(d.name),
+      body: tr.signOutDeviceBody,
+      action: tr.signOut,
     );
     if (!ok) return;
     await _run(
       () => ref.read(syncBackendProvider)!.revokeDevices([d.id]),
-      done: 'ออกจากระบบ ${d.name} แล้ว',
+      done: tr.signedOutDevice(d.name),
     );
   }
 
   Future<void> _signOutOthers(List<DeviceRecord> others) async {
     final ok = await confirmDestructive(
       context,
-      title: 'ออกจากระบบอุปกรณ์อื่นทั้งหมด?',
-      body:
-          'อุปกรณ์อื่น ${others.length} เครื่องจะออกจากระบบทันที '
-          'ข้อมูลที่ยังไม่ได้ซิงก์ในเครื่องเหล่านั้นจะหายไป',
-      action: 'ออกจากระบบทั้งหมด',
+      title: tr.signOutOthersQ,
+      body: tr.signOutOthersBody(others.length),
+      action: tr.signOutAll,
     );
     if (!ok) return;
     final backend = ref.read(syncBackendProvider)!;
     await _run(() async {
       await backend.revokeDevices([for (final d in others) d.id]);
       await backend.signOutOtherSessions();
-    }, done: 'ออกจากระบบอุปกรณ์อื่นแล้ว');
+    }, done: tr.signedOutOthers);
   }
 
   @override
@@ -136,7 +136,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                     color: AppColors.surface,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'กลับ',
+                      tooltip: tr.back,
                       icon: const Icon(
                         LucideIcons.chevronLeft,
                         size: 20,
@@ -145,9 +145,9 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'อุปกรณ์ที่เข้าสู่ระบบ',
+                      tr.signedInDevices,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
@@ -213,17 +213,18 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                           borderRadius: BorderRadius.circular(AppRadius.list),
                         ),
                         textStyle: const TextStyle(
+                          fontFamily: appFontFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: const Text('ออกจากระบบอุปกรณ์อื่นทั้งหมด'),
+                      child: Text(tr.signOutOthers),
                     ),
                   ),
                 ],
                 const SizedBox(height: 12),
-                const Text(
-                  'ไม่รู้จักอุปกรณ์ไหน ให้ออกจากระบบเครื่องนั้นได้ทันที',
+                Text(
+                  tr.unknownDeviceHelp,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
@@ -288,7 +289,7 @@ class _DeviceRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   current
-                      ? 'เครื่องนี้'
+                      ? tr.thisDeviceShort
                       : lastSeenTh(device.lastSeenAt, now: now),
                   style: TextStyle(
                     fontSize: 13,
@@ -305,11 +306,12 @@ class _DeviceRow extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.expense,
                 textStyle: const TextStyle(
+                  fontFamily: appFontFamily,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: const Text('ออกจากระบบ'),
+              child: Text(tr.signOut),
             ),
         ],
       ),
@@ -330,8 +332,8 @@ class _LoadError extends StatelessWidget {
         children: [
           const Icon(LucideIcons.cloudOff, size: 32, color: AppColors.muted),
           const SizedBox(height: 12),
-          const Text(
-            'โหลดรายการอุปกรณ์ไม่ได้\nตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง',
+          Text(
+            tr.devicesLoadFailed,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
           ),
@@ -339,7 +341,7 @@ class _LoadError extends StatelessWidget {
           TextButton(
             onPressed: onRetry,
             style: TextButton.styleFrom(foregroundColor: AppColors.accent),
-            child: const Text('ลองอีกครั้ง'),
+            child: Text(tr.tryAgain),
           ),
         ],
       ),

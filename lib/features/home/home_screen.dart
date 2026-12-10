@@ -12,6 +12,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets/transaction_tile.dart';
 import '../settings/settings_providers.dart';
 import '../transactions/transaction_repository.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: 01 หน้าหลัก
 class HomeScreen extends ConsumerWidget {
@@ -36,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(20, 8, 20, bottomInset),
           children: [
             _Header(
-              greeting: name == null ? 'สวัสดี' : 'สวัสดี, $name',
+              greeting: name == null ? tr.hello : tr.helloName(name),
               title: cycle == null ? '' : cycleLabelTh(cycle, startDay),
             ),
             const SizedBox(height: 24),
@@ -96,11 +97,11 @@ class _Header extends StatelessWidget {
           color: AppColors.surface,
           shape: const CircleBorder(),
           child: IconButton(
-            tooltip: 'การแจ้งเตือน',
+            tooltip: tr.notifications,
             icon: const Icon(LucideIcons.bell, size: 20, color: AppColors.ink),
             onPressed: () =>
                 ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('เร็วๆ นี้'))),
+                    .showSnackBar(SnackBar(content: Text(tr.comingSoon))),
           ),
         ),
       ],
@@ -126,10 +127,7 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'คงเหลือเดือนนี้',
-            style: TextStyle(fontSize: 14, color: _dim),
-          ),
+          Text(tr.leftThisMonth, style: TextStyle(fontSize: 14, color: _dim)),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -151,7 +149,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: _InOut(
                   icon: LucideIcons.arrowDownLeft,
-                  label: 'รายรับ',
+                  label: tr.income,
                   amount: totals.income,
                 ),
               ),
@@ -159,7 +157,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: _InOut(
                   icon: LucideIcons.arrowUpRight,
-                  label: 'รายจ่าย',
+                  label: tr.expense,
                   amount: totals.expense,
                 ),
               ),
@@ -243,9 +241,9 @@ class _SpendingHint extends StatelessWidget {
     final ratio = totals.spentRatio;
     final over = ratio != null && ratio > 1;
     final label = switch (ratio) {
-      null when totals.expense.value > 0 => 'ยังไม่มีรายรับในรอบนี้',
-      null => 'ยังไม่มีรายการในรอบนี้',
-      _ => 'ใช้ไปแล้ว ${(ratio * 100).round()}% ของรายรับ',
+      null when totals.expense.value > 0 => tr.noIncomeThisCycle,
+      null => tr.noTxThisCycle,
+      _ => tr.spentOfIncome((ratio * 100).round()),
     };
 
     return Column(
@@ -265,7 +263,7 @@ class _SpendingHint extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'เหลือ $daysLeft วัน',
+              tr.daysLeft(daysLeft),
               style: const TextStyle(fontSize: 14, color: AppColors.muted),
             ),
           ],
@@ -297,19 +295,19 @@ class _Modules extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
               child: Text(
-                'เครื่องมือการเงิน',
+                tr.moneyTools,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
             ),
             SizedBox(width: 8),
             Text(
-              'เร็วๆ นี้',
+              tr.comingSoon,
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ],
@@ -319,21 +317,21 @@ class _Modules extends StatelessWidget {
           children: [
             _Module(
               icon: LucideIcons.wallet,
-              label: 'รายรับ-จ่าย',
+              label: tr.incomeExpense,
               enabled: true,
               onTap: () => context.go(Routes.transactions),
             ),
             const SizedBox(width: 10),
             _Module(
               icon: LucideIcons.target,
-              label: 'งบประมาณ',
+              label: tr.budgets,
               enabled: true,
               onTap: () => context.push(Routes.budgets),
             ),
             const SizedBox(width: 10),
-            const _Module(icon: LucideIcons.piggyBank, label: 'เงินออม'),
+            _Module(icon: LucideIcons.piggyBank, label: tr.savings),
             const SizedBox(width: 10),
-            const _Module(icon: LucideIcons.trendingUp, label: 'ลงทุน'),
+            _Module(icon: LucideIcons.trendingUp, label: tr.investing),
           ],
         ),
       ],
@@ -362,7 +360,7 @@ class _Module extends StatelessWidget {
         child: Semantics(
           button: enabled,
           enabled: enabled,
-          label: enabled ? label : '$label (เร็วๆ นี้)',
+          label: enabled ? label : tr.labelSoon(label),
           excludeSemantics: true,
           child: GestureDetector(
             onTap: enabled ? onTap : null,
@@ -418,9 +416,9 @@ class _Recent extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
-                  'รายการล่าสุด',
+                  tr.recentTx,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                 ),
@@ -428,8 +426,8 @@ class _Recent extends ConsumerWidget {
               if (items.isNotEmpty)
                 GestureDetector(
                   onTap: () => context.go(Routes.transactions),
-                  child: const Text(
-                    'ดูทั้งหมด',
+                  child: Text(
+                    tr.seeAll,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -447,10 +445,10 @@ class _Recent extends ConsumerWidget {
             borderRadius: BorderRadius.circular(AppRadius.list),
           ),
           child: items.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 28),
                   child: Text(
-                    'ยังไม่มีรายการ\nกด + เพื่อจดรายการแรก',
+                    tr.noTxYetTapPlus,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,

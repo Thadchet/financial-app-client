@@ -18,6 +18,7 @@ import 'budget_editor_sheet.dart';
 import 'budget_progress.dart';
 import 'budget_repository.dart';
 import 'budget_widgets.dart';
+import '../../l10n/strings.dart';
 
 String _baht(Satang s) => formatThb(s, compact: true);
 
@@ -46,10 +47,10 @@ class BudgetDetailScreen extends ConsumerWidget {
       ...overview.categories,
     ].where((l) => l.id == budgetId).firstOrNull;
     final title = line == null
-        ? 'งบประมาณ'
+        ? tr.budgets
         : line.isTotal
-        ? 'งบรวม'
-        : 'งบ${line.category!.name}';
+        ? tr.totalBudget
+        : tr.budgetFor(line.category!.name);
 
     return Scaffold(
       body: SafeArea(
@@ -60,7 +61,7 @@ class BudgetDetailScreen extends ConsumerWidget {
               children: [
                 CircleIconButton(
                   icon: LucideIcons.chevronLeft,
-                  tooltip: 'กลับ',
+                  tooltip: tr.back,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
@@ -76,7 +77,7 @@ class BudgetDetailScreen extends ConsumerWidget {
                 if (line != null)
                   CircleIconButton(
                     icon: LucideIcons.pencil,
-                    tooltip: 'แก้ไขงบ',
+                    tooltip: tr.editBudget,
                     onPressed: () => showBudgetEditor(context, existing: line),
                   )
                 else
@@ -85,10 +86,10 @@ class BudgetDetailScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             if (line == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 48),
                 child: Text(
-                  'ไม่พบงบนี้ อาจถูกลบไปแล้ว',
+                  tr.budgetNotFound,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
@@ -136,21 +137,20 @@ class _RingCard extends StatelessWidget {
       _ when p.level == BudgetLevel.over => (
         AppColors.expenseSoft,
         AppColors.expense,
-        'เกินงบแล้ว ${_baht(Satang(-p.available.value))} '
-            'ลองลดการใช้ในหมวดนี้จนจบรอบ',
+        tr.outlookOver(_baht(Satang(-p.available.value))),
       ),
       _ when p.runsOutOn != null => (
         AppColors.warnSoft,
         AppColors.warnInk,
-        'ด้วยความเร็วนี้ จะเกินงบวันที่ '
-            '${p.runsOutOn!.day} ${monthShortTh(p.runsOutOn!)} '
-            'ลองใช้ไม่เกิน ${_baht(p.dailySafe)}/วัน',
+        tr.outlookRunsOut(
+          '${p.runsOutOn!.day} ${monthShortTh(p.runsOutOn!)}',
+          _baht(p.dailySafe),
+        ),
       ),
       _ => (
         AppColors.accentSoft,
         AppColors.accent,
-        'อยู่ในแผน ใช้ได้อีกวันละ ${_baht(p.dailySafe)} '
-            '(${p.daysLeft} วันที่เหลือ)',
+        tr.outlookOnTrack(_baht(p.dailySafe), p.daysLeft),
       ),
     };
 
@@ -258,15 +258,15 @@ class _Entries extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          line.isTotal ? 'รายจ่ายรอบนี้' : 'รายการในหมวดนี้',
+          line.isTotal ? tr.cycleExpenses : tr.txInCategory,
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
         if (items.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text(
-              'ยังไม่มีรายจ่ายในรอบนี้',
+              tr.noExpensesThisCycle,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppColors.muted),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/strings.dart';
+
 import '../../db/database.dart';
 import '../../db/providers.dart';
 import '../../sync/sync_controller.dart';
@@ -22,6 +24,9 @@ class AccountActions {
 
   Future<void> setCycleStartDay(int day) =>
       _db.writeKv(KvKeys.cycleStartDay, '$day');
+
+  Future<void> setLanguage(AppLanguage language) =>
+      _db.writeKv(KvKeys.language, language.code);
 
   /// Sign out of Google. Pushes what it can first, then clears the local
   /// cache as the design specifies (signing in again pulls it back) and

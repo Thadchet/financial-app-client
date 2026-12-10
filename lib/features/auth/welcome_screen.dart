@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../ui/tokens.dart';
 import 'auth_service.dart';
 import 'sign_in_buttons.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Design frame: A1 ยินดีต้อนรับ / เข้าสู่ระบบ. Shown on first launch until
 /// the user picks Google or guest; the router then leaves this screen.
@@ -25,9 +27,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     try {
       await action(ref.read(authActionsProvider));
     } on AuthNotConfigured {
-      _toast('ยังเข้าสู่ระบบไม่ได้ในเวอร์ชันนี้ ใช้งานแบบไม่ล็อกอินไปก่อนได้');
+      _toast(tr.signInUnavailableGuest);
     } catch (_) {
-      _toast('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง');
+      _toast(tr.signInFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -73,13 +75,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.accent,
                         textStyle: const TextStyle(
+                          fontFamily: appFontFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      child: const Text(
-                        'ใช้งานแบบไม่ล็อกอิน (เก็บข้อมูลในเครื่อง)',
-                      ),
+                      child: Text(tr.useAsGuest),
                     ),
                     const SizedBox(height: 4),
                     const _PrivacyNote(),
@@ -108,7 +109,7 @@ class _PrivacyNote extends StatelessWidget {
     const style = TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5);
     return Column(
       children: [
-        const Text('การใช้งานถือว่ายอมรับ', style: style),
+        Text(tr.byUsingYouAccept, style: style),
         Semantics(
           link: true,
           child: InkWell(
@@ -118,7 +119,7 @@ class _PrivacyNote extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
-                'นโยบายความเป็นส่วนตัว',
+                tr.privacyPolicy,
                 style: style.copyWith(
                   color: AppColors.accent,
                   fontWeight: FontWeight.w500,
@@ -158,8 +159,8 @@ class _Hero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'เงินของคุณ\nชัดเจนในทุกบาท',
+          Text(
+            tr.welcomeTitle,
             style: TextStyle(
               fontSize: 34,
               fontWeight: FontWeight.w600,
@@ -168,18 +169,15 @@ class _Hero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'จดรายรับรายจ่ายง่ายๆ ดูสรุปรายเดือน และซิงก์ข้อมูลทุกอุปกรณ์ด้วยบัญชี Apple หรือ Google',
+          Text(
+            tr.welcomeBody,
             style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.6),
           ),
           const SizedBox(height: 20),
-          for (final (icon, text) in const [
-            (LucideIcons.cloud, 'สำรองข้อมูลอัตโนมัติ ไม่หายแม้เปลี่ยนเครื่อง'),
-            (
-              LucideIcons.shieldCheck,
-              'ไม่ต้องจำรหัสผ่าน ใช้ Apple หรือ Google',
-            ),
-            (LucideIcons.smartphone, 'ใช้ได้หลายอุปกรณ์พร้อมกัน'),
+          for (final (icon, text) in [
+            (LucideIcons.cloud, tr.featBackup),
+            (LucideIcons.shieldCheck, tr.featNoPassword),
+            (LucideIcons.smartphone, tr.featMultiDevice),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

@@ -6,6 +6,8 @@ import '../../ui/color_picker.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'category_repository.dart';
+import '../../ui/theme.dart';
+import '../../l10n/strings.dart';
 
 /// Opens the "หมวดหมู่ใหม่" sheet from design frame 03, or the same sheet
 /// prefilled for [existing]. Returns the category id when saved.
@@ -70,10 +72,9 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
       if (err != null) {
         setState(
           () => _error = switch (err) {
-            CategoryNameError.empty => 'ใส่ชื่อหมวดหมู่',
-            CategoryNameError.tooLong =>
-              'ชื่อยาวได้ไม่เกิน $maxCategoryName ตัวอักษร',
-            CategoryNameError.duplicate => 'มีหมวดชื่อนี้อยู่แล้ว',
+            CategoryNameError.empty => tr.enterCategoryName,
+            CategoryNameError.tooLong => tr.nameTooLong(maxCategoryName),
+            CategoryNameError.duplicate => tr.categoryNameTaken,
           },
         );
         return;
@@ -103,19 +104,17 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('ลบหมวด "${c.name}"?'),
-        content: const Text(
-          'รายการเดิมในหมวดนี้ยังอยู่ แต่จะเลือกหมวดนี้ไม่ได้อีก',
-        ),
+        title: Text(tr.deleteCategoryQ(c.name)),
+        content: Text(tr.deleteCategoryKeepsTx),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('ยกเลิก'),
+            child: Text(tr.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-            child: const Text('ลบ'),
+            child: Text(tr.delete),
           ),
         ],
       ),
@@ -127,10 +126,10 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     if (mounted) Navigator.of(context).pop();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('ลบหมวด ${c.name} แล้ว'),
+        content: Text(tr.categoryDeleted(c.name)),
         persist: false,
         action: SnackBarAction(
-          label: 'เลิกทำ',
+          label: tr.undo,
           onPressed: () => repo.unarchive(c.id),
         ),
       ),
@@ -152,7 +151,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               children: [
                 Expanded(
                   child: Text(
-                    _isEdit ? 'แก้ไขหมวดหมู่' : 'หมวดหมู่ใหม่',
+                    _isEdit ? tr.editCategory : tr.newCategory,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -160,7 +159,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                   ),
                 ),
                 Text(
-                  widget.kind == EntryKind.expense ? 'รายจ่าย' : 'รายรับ',
+                  widget.kind == EntryKind.expense ? tr.expense : tr.income,
                   style: const TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               ],
@@ -178,7 +177,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               onSubmitted: (_) => _save(),
               style: const TextStyle(fontSize: 15, color: AppColors.ink),
               decoration: InputDecoration(
-                hintText: 'เช่น ค่าเลี้ยงแมว',
+                hintText: tr.categoryHint,
                 hintStyle: const TextStyle(
                   fontSize: 15,
                   color: AppColors.muted,
@@ -281,11 +280,12 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                   backgroundColor: AppColors.accent,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
+                    fontFamily: appFontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                child: Text(_isEdit ? 'บันทึก' : 'สร้างหมวดหมู่'),
+                child: Text(_isEdit ? tr.save : tr.createCategory),
               ),
             ),
             if (_isEdit) ...[
@@ -293,7 +293,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               TextButton(
                 onPressed: _saving ? null : _archive,
                 style: TextButton.styleFrom(foregroundColor: AppColors.expense),
-                child: const Text('ลบหมวดหมู่'),
+                child: Text(tr.deleteCategory),
               ),
             ],
           ],

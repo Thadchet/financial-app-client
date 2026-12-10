@@ -56,7 +56,7 @@ class ReportPeriod {
   /// Header / picker label: "ธ.ค. 2569", "25 พ.ย. – 24 ธ.ค.", "1 – 7 ธ.ค.", "2569".
   String get label => switch (kind) {
     ReportKind.month when cycleStartDay == 1 => monthYearShortTh(start),
-    ReportKind.year => '${buddhistYear(start)}',
+    ReportKind.year => '${displayYear(start)}',
     _ => _rangeLabel(start, lastDay),
   };
 
@@ -66,10 +66,10 @@ class ReportPeriod {
     // A cycle starting late in a month mostly covers the next month
     // (e.g. salary on the 25th → "ธ.ค." for 25 Nov – 24 Dec).
     ReportKind.month => monthShortTh(cycleStartDay <= 15 ? start : lastDay),
-    ReportKind.year => '${buddhistYear(start)}',
+    ReportKind.year => '${displayYear(start)}',
   };
 
-  /// "เดือน" / "สัปดาห์" / "ปี"
+  /// "เดือน" / "สัปดาห์" / "ปี" for the Thai insight line.
   String get unit => switch (kind) {
     ReportKind.week => 'สัปดาห์',
     ReportKind.month => 'เดือน',

@@ -15,7 +15,9 @@ ThemeData buildAppTheme() {
       brightness: AppColors.current.brightness,
       seedColor: AppColors.accent,
       primary: AppColors.accent,
-      onPrimary: Colors.white,
+      // On the bright dark-mode accent (e.g. the picked day in the date
+      // picker) white is too faint.
+      onPrimary: AppColors.isDark ? AppColors.bg : Colors.white,
       surface: AppColors.surface,
       // Dialogs and date pickers: the seeded dark gray is greenish.
       surfaceContainerHigh: AppColors.isDark ? const Color(0xFF252A31) : null,
@@ -37,5 +39,14 @@ ThemeData buildAppTheme() {
       scrolledUnderElevation: 0,
     ),
     dividerColor: AppColors.line,
+    // Filled buttons sit on accentFill, where white reads in both themes.
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.disabled) ? null : Colors.white,
+        ),
+      ),
+    ),
   );
 }
